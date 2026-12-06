@@ -1,3 +1,5 @@
+from proj_en import tag, EN as EN_TXT, SITES_EN
+import json as _json
 # Projet Packet Tracer : Banque Nordia (fictive) — Montréal + 3 agences à Toronto
 SITES = {
  'mtl': dict(n='Montréal · Siège social', c='#3ddc84', r='Router15', lan='192.168.1–7.0/24', wan='110.23.45.0/30 vers le FAI',
@@ -129,13 +131,14 @@ def build(head, BG, bar, FOOT, END):
 </main>
 <script>
 (()=>{{const D={{ {",".join(f"{k}:{{n:'{v['n']}',c:'{v['c']}',lan:'{v['lan']}',wan:'{v['wan']}',d:{v['d']!r}}}" for k,v in SITES.items())} }};
-const box=document.getElementById('pminfo');
-const pick=k=>{{const v=D[k];document.querySelectorAll('.psite').forEach(g=>g.classList.toggle('on',g.dataset.s===k));
-box.style.setProperty('--c',v.c);box.innerHTML='<small style="color:'+v.c+'">SITE SÉLECTIONNÉ</small><h3>'+v.n+'</h3><p>'+v.d+'</p><dl><dt>LAN</dt><dd>'+v.lan+'</dd><dt>WAN</dt><dd>'+v.wan+'</dd></dl>';
+const DE={_json.dumps({k:dict(n=EN_TXT.get(v['n'],v['n']) if k!='mtl' else 'Montreal · Head office', d=EN_TXT.get(v['d'],v['d']), lan=SITES_EN[k].get('lan',v['lan']), wan=SITES_EN[k]['wan']) for k,v in SITES.items()}, ensure_ascii=False)};
+const box=document.getElementById('pminfo');let cur='mtl';const en=()=>document.documentElement.lang==='en';
+const pick=k=>{{cur=k;const v=en()?DE[k]:D[k];document.querySelectorAll('.psite').forEach(g=>g.classList.toggle('on',g.dataset.s===k));
+box.style.setProperty('--c',D[k].c);box.innerHTML='<small style="color:'+D[k].c+'">'+(en()?'SELECTED SITE':'SITE SÉLECTIONNÉ')+'</small><h3>'+v.n+'</h3><p>'+v.d+'</p><dl><dt>LAN</dt><dd>'+v.lan+'</dd><dt>WAN</dt><dd>'+v.wan+'</dd></dl>';
 box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');if(navigator.vibrate)navigator.vibrate(8);}};
 document.querySelectorAll('.psite').forEach(g=>{{g.addEventListener('click',()=>pick(g.dataset.s));g.addEventListener('keydown',e=>{{if(e.key==='Enter'||e.key===' '){{e.preventDefault();pick(g.dataset.s)}}}})}});
-pick('mtl');
-const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<div class="lb-sc"><img src="../assets/projets/banque-nordia.jpg" alt="Topologie complète, © Dave Lionel"></div><div class="lb-bar"><button data-z="-1" aria-label="Dézoomer">−</button><span class="lb-p">100 %</span><button data-z="1" aria-label="Zoomer">+</button><button class="lb-x" aria-label="Fermer">✕</button></div><div class="lb-hint">Pince pour zoomer · glisse pour te déplacer</div>';
+pick('mtl');addEventListener('bblang',()=>pick(cur));
+const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<div class="lb-sc"><img src="../assets/projets/banque-nordia.jpg" alt="Topologie complète, © Dave Lionel"></div><div class="lb-bar"><button data-z="-1" aria-label="Dézoomer">−</button><span class="lb-p">100 %</span><button data-z="1" aria-label="Zoomer">+</button><button class="lb-x" aria-label="Fermer">✕</button></div><div class="lb-hint" data-en="Pinch to zoom · drag to move around">Pince pour zoomer · glisse pour te déplacer</div>';
 document.body.appendChild(lb);const sc=lb.querySelector('.lb-sc'),im=lb.querySelector('img'),pc=lb.querySelector('.lb-p');let z=1;
 const fit=()=>Math.min(1,(innerWidth-24)/1919);
 const zoom=(nz,cx,cy)=>{{nz=Math.max(1,Math.min(5,nz));const r=sc.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;const fx=(sc.scrollLeft+cx)/im.offsetWidth,fy=(sc.scrollTop+cy)/im.offsetHeight;z=nz;im.style.width=(1919*fit()*z)+'px';sc.scrollLeft=fx*im.offsetWidth-cx;sc.scrollTop=fy*im.offsetHeight-cy;pc.textContent=Math.round(z*100)+' %';}};
@@ -151,8 +154,8 @@ sc.addEventListener('pointermove',e=>{{if(!pts.has(e.pointerId))return;pts.set(e
 sc.addEventListener('wheel',e=>{{if(e.ctrlKey){{e.preventDefault();const r=sc.getBoundingClientRect();zoom(z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)}}}},{{passive:false}});
 }})();
 </script>
-'''+FOOT+END('../')
-    open('projets/banque-nordia.html','w').write(p)
+'''+FOOT+END('../').replace('</body>','<script src="../assets/i18n.js"></script>\n</body>')
+    open('projets/banque-nordia.html','w').write(tag(p))
     return '''<div class="sec-h" id="projet"><div><small>PROJET RÉSEAU</small><h2 class="rv">Une banque. 4 agences. 2 villes.</h2><p class="rv" data-d="80">Mon projet Cisco Packet Tracer : tout le réseau d'une banque, de Montréal à Toronto.</p></div></div>
 <a class="pj-home rv" href="projets/banque-nordia.html"><div class="pj-img"><img src="assets/projets/banque-nordia.jpg" alt="Topologie Packet Tracer de la Banque Nordia" loading="lazy"><span class="pj-live">● TOPOLOGIE RÉELLE</span></div>
 <div class="pj-txt"><span class="pill">BANQUE NORDIA</span><h3>Montréal ↔ Toronto, en GRE chiffré IPsec</h3><p>Le siège à Montréal, trois agences à Toronto : Midtown, Financial District et The Beaches. 7 VLAN par site, Wi-Fi d'entreprise, téléphonie IP et un bâtiment entièrement connecté.</p>

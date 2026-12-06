@@ -51,9 +51,10 @@ const EN = {
 };
 const SKIP = new Set(['SCRIPT','STYLE','CODE','PRE','svg','SVG','TEXTAREA']);
 const nodes = [], attrs = [];
+const rich = [...document.querySelectorAll('[data-en]')].map(e => [e, e.innerHTML, e.getAttribute('data-en')]);
 const walk = el => { for (const n of el.childNodes) {
   if (n.nodeType === 3) { const k = n.nodeValue.replace(/\s+/g, ' ').trim(); if (EN[k]) nodes.push([n, n.nodeValue, n.nodeValue.replace(k, EN[k])]); }
-  else if (n.nodeType === 1 && !SKIP.has(n.tagName) && !n.classList.contains('lang')) walk(n);
+  else if (n.nodeType === 1 && !SKIP.has(n.tagName) && !n.classList.contains('lang') && !n.hasAttribute('data-en')) walk(n);
 } };
 walk(document.body);
 document.querySelectorAll('[aria-label]').forEach(e => { const v = e.getAttribute('aria-label'); if (EN[v]) attrs.push([e, v, EN[v]]); });
@@ -69,9 +70,11 @@ const nav = document.querySelector('.bar .nav');
 const set = (l, anim) => {
   const en = l === 'en';
   nodes.forEach(([n, fr, e]) => n.nodeValue = en ? e : fr);
+  rich.forEach(([e, fr, x]) => e.innerHTML = en ? x : fr);
   attrs.forEach(([e, fr, x]) => e.setAttribute('aria-label', en ? x : fr));
   document.documentElement.lang = en ? 'en' : 'fr';
   t.classList.toggle('en', en); t.setAttribute('aria-checked', en);
+  dispatchEvent(new Event('bblang'));
   if (anim) { t.classList.remove('squish'); void t.offsetWidth; t.classList.add('squish'); }
   try { localStorage.setItem('bb-lang', l); } catch (e) {}
 };
