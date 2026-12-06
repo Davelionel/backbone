@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Réplication Active Directory · BACKBONE 0</title>
+<meta name="description" content="Comment Active Directory reste synchronisé entre deux contrôleurs de domaine, à Paris et à Montréal.">
+<meta name="theme-color" content="#02050d">
+
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="net" aria-hidden="true"></canvas><div class="glow-a"></div><div class="glow-b"></div><div class="grain"></div>
+<header class="bar"><a class="logo" href="../">BACKBONE <span class="zero">0</span></a><nav class="nav"><a href="../#fiches">Fiches</a><a href="../#tp">TP</a><a class="soc" href="https://www.tiktok.com/@backbone_000" aria-label="TikTok BACKBONE 0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a8 8 0 0 0 4.7 1.5V6.8a4.7 4.7 0 0 1-4.7-4.8Z"/></svg></a><a class="soc" href="https://www.instagram.com/backbone__o/" aria-label="Instagram BACKBONE 0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM12 2c-2.7 0-3 0-4.1.1-1 0-1.8.2-2.4.5a5 5 0 0 0-2.9 2.9c-.3.6-.5 1.4-.5 2.4C2 9 2 9.3 2 12s0 3 .1 4.1c0 1 .2 1.8.5 2.4a5 5 0 0 0 2.9 2.9c.6.3 1.4.5 2.4.5 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c1 0 1.8-.2 2.4-.5a5 5 0 0 0 2.9-2.9c.3-.6.5-1.4.5-2.4.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c0-1-.2-1.8-.5-2.4a5 5 0 0 0-2.9-2.9c-.6-.3-1.4-.5-2.4-.5C15 2 14.7 2 12 2Zm0 1.8c2.7 0 3 0 4 .1.9 0 1.4.2 1.8.3.4.2.8.4 1.1.7.3.3.6.7.7 1.1.1.4.3.9.3 1.8.1 1 .1 1.3.1 4s0 3-.1 4c0 .9-.2 1.4-.3 1.8-.2.4-.4.8-.7 1.1-.3.3-.7.6-1.1.7-.4.1-.9.3-1.8.3-1 .1-1.3.1-4 .1s-3 0-4-.1c-.9 0-1.4-.2-1.8-.3a3 3 0 0 1-1.1-.7 3 3 0 0 1-.7-1.1c-.1-.4-.3-.9-.3-1.8-.1-1-.1-1.3-.1-4s0-3 .1-4c0-.9.2-1.4.3-1.8.2-.4.4-.8.7-1.1.3-.3.7-.6 1.1-.7.4-.1.9-.3 1.8-.3 1-.1 1.3-.1 4-.1Z"/></svg></a></nav><div class="progress"></div></header>
+<main>
+<section class="f-hero"><a class="back rv" href="../#fiches">← Toutes les fiches</a><br><span class="kicker rv"><i></i>PROJET CYBER · ACTIVE DIRECTORY</span><h1 class="rv" data-d="80">Réplication AD <span class="g">entre 2 sites.</span></h1><p class="lead rv" data-d="160">Comment Active Directory reste synchronisé entre deux contrôleurs de domaine, à Paris et à Montréal.</p></section>
+<section class="steps">
+<article class="step rv "><span class="node">1</span><h2>Le lab</h2><ul><li><b>DC01-PAR</b> : 10.1.0.10, sous-réseau 10.1.0.0/24, site PARIS.</li><li><b>DC02-MTL</b> : 10.2.0.10, sous-réseau 10.2.0.0/24, site MONTRÉAL.</li><li>Même domaine : <b>corp.local</b>.</li></ul></article>
+<article class="step rv "><span class="node">2</span><h2>Intra-site vs inter-site</h2><ul><li><b>Intra-site</b> (même site) : rapide, environ <b>15 secondes</b> après une modification.</li><li><b>Inter-site</b> : passe par un <b>lien de site</b>. Par défaut, coût <b>100</b> et réplication toutes les <b>180 minutes</b>.</li><li>Le <b>KCC</b> crée les connexions automatiquement, et un <b>serveur tête de pont</b> par site échange les changements.</li></ul></article>
+<article class="step rv "><span class="node">3</span><h2>Configurer les sites</h2><p class="how">Ouvre <b>Sites et services Active Directory</b> :</p><div class="cmd"><code>dssite.msc</code></div><ul><li>Crée les sites <b>PARIS</b> et <b>MONTRÉAL</b>.</li><li>Dans <b>Sous-réseaux</b>, associe 10.1.0.0/24 à PARIS et 10.2.0.0/24 à MONTRÉAL.</li><li>Dans <b>Transports inter-sites › IP</b>, crée le lien <b>PARIS-MONTRÉAL</b>.</li></ul></article>
+<article class="step rv "><span class="node">4</span><h2>Accélérer le lien</h2><p>Propriétés du lien › <b>Répliquer toutes les</b> : passe de 180 à <b>15 minutes</b> (le minimum).</p></article>
+<article class="step rv "><span class="node">5</span><h2>Vérifier</h2><p class="how">Invite de commandes en admin sur un contrôleur de domaine :</p><div class="cmd"><code>repadmin /replsummary</code></div><p><b>0 échec</b> = tout est synchronisé.</p></article>
+<article class="step rv "><span class="node">6</span><h2>Forcer la réplication</h2><p>Pressé ? Pousse tout, vers tous les sites :</p><div class="cmd"><code>repadmin /syncall /AdeP</code></div><ul><li><b>A</b> : toutes les partitions</li><li><b>d</b> : noms complets (DN)</li><li><b>e</b> : tous les sites</li><li><b>P</b> : pousse les changements</li></ul></article>
+</section>
+<section class="ask rv"><div><b>Tu as déjà monté un lab AD multi-sites ?</b><p>Réponds en commentaire sous la vidéo 👇</p></div></section>
+</main>
+<footer><span>BACKBONE 0 · Area 0, là où tout passe. On décode la tech en 60 s.</span><div class="socs"><a class="soc" href="https://www.tiktok.com/@backbone_000" aria-label="TikTok BACKBONE 0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a8 8 0 0 0 4.7 1.5V6.8a4.7 4.7 0 0 1-4.7-4.8Z"/></svg></a><a class="soc" href="https://www.instagram.com/backbone__o/" aria-label="Instagram BACKBONE 0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM12 2c-2.7 0-3 0-4.1.1-1 0-1.8.2-2.4.5a5 5 0 0 0-2.9 2.9c-.3.6-.5 1.4-.5 2.4C2 9 2 9.3 2 12s0 3 .1 4.1c0 1 .2 1.8.5 2.4a5 5 0 0 0 2.9 2.9c.6.3 1.4.5 2.4.5 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c1 0 1.8-.2 2.4-.5a5 5 0 0 0 2.9-2.9c.3-.6.5-1.4.5-2.4.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c0-1-.2-1.8-.5-2.4a5 5 0 0 0-2.9-2.9c-.6-.3-1.4-.5-2.4-.5C15 2 14.7 2 12 2Zm0 1.8c2.7 0 3 0 4 .1.9 0 1.4.2 1.8.3.4.2.8.4 1.1.7.3.3.6.7.7 1.1.1.4.3.9.3 1.8.1 1 .1 1.3.1 4s0 3-.1 4c0 .9-.2 1.4-.3 1.8-.2.4-.4.8-.7 1.1-.3.3-.7.6-1.1.7-.4.1-.9.3-1.8.3-1 .1-1.3.1-4 .1s-3 0-4-.1c-.9 0-1.4-.2-1.8-.3a3 3 0 0 1-1.1-.7 3 3 0 0 1-.7-1.1c-.1-.4-.3-.9-.3-1.8-.1-1-.1-1.3-.1-4s0-3 .1-4c0-.9.2-1.4.3-1.8.2-.4.4-.8.7-1.1.3-.3.7-.6 1.1-.7.4-.1.9-.3 1.8-.3 1-.1 1.3-.1 4-.1Z"/></svg></a></div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

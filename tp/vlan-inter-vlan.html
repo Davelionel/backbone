@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VLAN : et routage inter-VLAN · BACKBONE 0</title>
+<meta name="description" content="Isoler l'Admin et les Élèves sur le même switch, puis laisser le routeur gérer le passage entre les deux.">
+<meta name="theme-color" content="#02050d">
+
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="net" aria-hidden="true"></canvas><div class="glow-a"></div><div class="glow-b"></div><div class="grain"></div>
+<header class="bar"><a class="logo" href="../">BACKBONE <span class="zero">0</span></a><nav class="nav"><a href="../#fiches">Fiches</a><a href="../#tp">TP</a><a class="soc" href="https://www.tiktok.com/@backbone_000" aria-label="TikTok BACKBONE 0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a8 8 0 0 0 4.7 1.5V6.8a4.7 4.7 0 0 1-4.7-4.8Z"/></svg></a><a class="soc" href="https://www.instagram.com/backbone__o/" aria-label="Instagram BACKBONE 0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM12 2c-2.7 0-3 0-4.1.1-1 0-1.8.2-2.4.5a5 5 0 0 0-2.9 2.9c-.3.6-.5 1.4-.5 2.4C2 9 2 9.3 2 12s0 3 .1 4.1c0 1 .2 1.8.5 2.4a5 5 0 0 0 2.9 2.9c.6.3 1.4.5 2.4.5 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c1 0 1.8-.2 2.4-.5a5 5 0 0 0 2.9-2.9c.3-.6.5-1.4.5-2.4.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c0-1-.2-1.8-.5-2.4a5 5 0 0 0-2.9-2.9c-.6-.3-1.4-.5-2.4-.5C15 2 14.7 2 12 2Zm0 1.8c2.7 0 3 0 4 .1.9 0 1.4.2 1.8.3.4.2.8.4 1.1.7.3.3.6.7.7 1.1.1.4.3.9.3 1.8.1 1 .1 1.3.1 4s0 3-.1 4c0 .9-.2 1.4-.3 1.8-.2.4-.4.8-.7 1.1-.3.3-.7.6-1.1.7-.4.1-.9.3-1.8.3-1 .1-1.3.1-4 .1s-3 0-4-.1c-.9 0-1.4-.2-1.8-.3a3 3 0 0 1-1.1-.7 3 3 0 0 1-.7-1.1c-.1-.4-.3-.9-.3-1.8-.1-1-.1-1.3-.1-4s0-3 .1-4c0-.9.2-1.4.3-1.8.2-.4.4-.8.7-1.1.3-.3.7-.6 1.1-.7.4-.1.9-.3 1.8-.3 1-.1 1.3-.1 4-.1Z"/></svg></a></nav><div class="progress"></div></header>
+<main>
+<section class="f-hero"><a class="back rv" href="../#tp">← Tous les TP</a><br><span class="kicker rv"><i></i>TP · RÉSEAU</span><h1 class="rv" data-d="80">VLAN : <span class="g">et routage inter-VLAN</span></h1><p class="lead rv" data-d="160">Isoler l'Admin et les Élèves sur le même switch, puis laisser le routeur gérer le passage entre les deux.</p><div class="tp-meta rv" data-d="220"><span>📁 Réseau</span><span>● Intermédiaire</span><span>⏱️ 45 min</span><span>🧰 Cisco Packet Tracer : 1 routeur, 1 switch, 2 PC</span></div></section>
+<section class="steps">
+<article class="step rv goal"><span class="node">🎯</span><h2>Objectif</h2><p><b>VLAN 10 ADMIN</b> (192.168.10.0/24) et <b>VLAN 20 ELEVES</b> (192.168.20.0/24). Le PC de chaque VLAN peut pinguer l'autre via le routeur.</p></article>
+<article class="step rv "><span class="node">1</span><h2>Crée les VLAN sur le switch</h2><div class="cmd block"><code>enable
+configure terminal
+vlan 10
+ name ADMIN
+vlan 20
+ name ELEVES</code></div></article>
+<article class="step rv "><span class="node">2</span><h2>Assigne les ports</h2><div class="cmd block"><code>interface fa0/2
+ switchport mode access
+ switchport access vlan 10
+interface fa0/3
+ switchport mode access
+ switchport access vlan 20
+interface g0/1
+ switchport mode trunk</code></div></article>
+<article class="step rv "><span class="node">3</span><h2>Configure le routeur</h2><div class="cmd block"><code>interface g0/0
+ no shutdown
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+interface g0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0</code></div></article>
+<article class="step rv "><span class="node">4</span><h2>Configure les PC</h2><ul><li>PC Admin : 192.168.10.10 / 24, passerelle <b>192.168.10.1</b></li><li>PC Élève : 192.168.20.10 / 24, passerelle <b>192.168.20.1</b></li></ul></article>
+<article class="step rv check"><span class="node">✓</span><h2>Vérifie</h2><div class="cmd"><code>show vlan brief</code></div><div class="cmd"><code>show ip interface brief</code></div><p>Depuis le PC Admin :</p><div class="cmd"><code>ping 192.168.20.10</code></div></article>
+</section>
+<section class="ask rv"><div><b>Router-on-a-stick ou switch de niveau 3 : tu utilises quoi ?</b><p>Réponds en commentaire sous la vidéo 👇</p></div></section>
+</main>
+<footer><span>BACKBONE 0 · Area 0, là où tout passe. On décode la tech en 60 s.</span><div class="socs"><a class="soc" href="https://www.tiktok.com/@backbone_000" aria-label="TikTok BACKBONE 0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a8 8 0 0 0 4.7 1.5V6.8a4.7 4.7 0 0 1-4.7-4.8Z"/></svg></a><a class="soc" href="https://www.instagram.com/backbone__o/" aria-label="Instagram BACKBONE 0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM12 2c-2.7 0-3 0-4.1.1-1 0-1.8.2-2.4.5a5 5 0 0 0-2.9 2.9c-.3.6-.5 1.4-.5 2.4C2 9 2 9.3 2 12s0 3 .1 4.1c0 1 .2 1.8.5 2.4a5 5 0 0 0 2.9 2.9c.6.3 1.4.5 2.4.5 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c1 0 1.8-.2 2.4-.5a5 5 0 0 0 2.9-2.9c.3-.6.5-1.4.5-2.4.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c0-1-.2-1.8-.5-2.4a5 5 0 0 0-2.9-2.9c-.6-.3-1.4-.5-2.4-.5C15 2 14.7 2 12 2Zm0 1.8c2.7 0 3 0 4 .1.9 0 1.4.2 1.8.3.4.2.8.4 1.1.7.3.3.6.7.7 1.1.1.4.3.9.3 1.8.1 1 .1 1.3.1 4s0 3-.1 4c0 .9-.2 1.4-.3 1.8-.2.4-.4.8-.7 1.1-.3.3-.7.6-1.1.7-.4.1-.9.3-1.8.3-1 .1-1.3.1-4 .1s-3 0-4-.1c-.9 0-1.4-.2-1.8-.3a3 3 0 0 1-1.1-.7 3 3 0 0 1-.7-1.1c-.1-.4-.3-.9-.3-1.8-.1-1-.1-1.3-.1-4s0-3 .1-4c0-.9.2-1.4.3-1.8.2-.4.4-.8.7-1.1.3-.3.7-.6 1.1-.7.4-.1.9-.3 1.8-.3 1-.1 1.3-.1 4-.1Z"/></svg></a></div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
