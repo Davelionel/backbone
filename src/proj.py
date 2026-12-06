@@ -63,6 +63,7 @@ PROTOS = [
    ('GRE', 'Le tunnel 10.10.10.0/30 relie Montréal au Financial District à travers le FAI, comme un câble privé.'),
    ('IPsec · ESP', 'Chiffre tout ce qui passe dans le tunnel GRE : sur Internet, personne ne peut lire les données de la banque.'),
    ('IKE / ISAKMP', 'Les deux routeurs négocient les clés de chiffrement et vérifient leur identité avant d\'ouvrir le tunnel.'),
+   ('ACL', 'Des listes de contrôle d\'accès sur les interfaces : le Wi-Fi visiteurs sort sur Internet mais ne touche jamais l\'admin, la finance ni les serveurs.'),
    ('NAT / PAT', 'Les adresses privées 192.168.x.x sortent sur Internet avec l\'adresse publique du routeur.'),
    ('Route par défaut', 'Tout ce qui ne va pas vers une agence part vers le FAI : 0.0.0.0/0.'),
    ('ARP', 'Trouve l\'adresse MAC qui correspond à une IP sur chaque réseau local.'),
@@ -74,7 +75,8 @@ PROTOS = [
    ('DNS', 'Traduit les noms des serveurs WEB-01 et WEB-02 en adresses IP.'),
    ('HTTP / HTTPS', 'Les serveurs web chez le FAI (209.11.24.21 et .22), et la page de gestion des objets connectés.')]),
  ('Wi-Fi d\'entreprise', '#ffd84d', [
-   ('CAPWAP', 'Les points d\'accès légers 3702i sont pilotés par le contrôleur WLC, qui leur envoie toute la config.'),
+   ('CAPWAP', 'Les points d\'accès lightweight 3702i ne se configurent pas un par un comme des AP autonomes : ils trouvent le WLC et reçoivent automatiquement toute leur config.'),
+   ('WLAN sur le WLC', 'Chaque SSID est créé sur le contrôleur et relié à son VLAN : WIFI_EMP au VLAN 30, WIFI_VISITEURS au VLAN 40.'),
    ('802.11', 'Deux réseaux séparés : WIFI_EMP pour le personnel, WIFI_VISITEURS pour le public.'),
    ('RADIUS · WPA2-Entreprise', 'Les employés se connectent avec leur propre identifiant, vérifié par le serveur RADIUS.')]),
  ('Voix · IoT', '#ff9f43', [
@@ -96,15 +98,15 @@ def build(head, BG, bar, FOOT, END):
 <section class="f-hero"><a class="back rv" href="../#projet">← Accueil</a><br><span class="kicker rv"><i></i>PROJET RÉSEAU · CISCO PACKET TRACER</span>
 <h1 class="rv" data-d="80">Banque Nordia : <span class="g">4 agences, 2 villes, 1 réseau.</span></h1>
 <p class="lead rv" data-d="160">J'ai construit tout le réseau d'une banque fictive : le siège à <b>Montréal</b> et trois agences dans différents quartiers de <b>Toronto</b>. VLAN, Wi-Fi d'entreprise, téléphonie IP, objets connectés, et un tunnel GRE chiffré en IPsec entre les deux villes.</p>
-<div class="tp-meta rv" data-d="220"><span>👤 Par Dave Lionel</span><span>🏦 4 sites</span><span>🧩 28 sous-réseaux</span><span>🔐 GRE + IPsec</span><span>📡 2 contrôleurs Wi-Fi</span><span>⚙️ 25 protocoles</span></div></section>
+<div class="tp-meta rv" data-d="220"><span>👤 Par Dave Lionel</span><span>🏦 4 sites</span><span>🧩 28 sous-réseaux</span><span>🔐 GRE + IPsec</span><span>📡 2 contrôleurs Wi-Fi</span><span>⚙️ 27 protocoles</span></div></section>
 
 <section class="pj-shot rv"><a href="../assets/projets/banque-nordia.jpg" id="lbopen"><img src="../assets/projets/banque-nordia.jpg" alt="Topologie Packet Tracer complète de la Banque Nordia" loading="lazy"><span class="zoom">⤢ Voir en grand</span></a><p class="cap">© Dave Lionel · Tu partages ? Tague <b>@backbone_000</b>. La vraie topologie, dans Cisco Packet Tracer. En vert : Montréal. En cyan, jaune et orange : les trois agences de Toronto.</p></section>
 
 <section class="pj-story">
-<article class="chap rv"><span class="num">01</span><h2>Le défi</h2><p>La Banque Nordia est née à Montréal. Elle ouvre trois agences à Toronto : <b>Midtown</b>, le <b>Financial District</b> et <b>The Beaches</b>. Le client veut que chaque employé, peu importe la ville, se connecte comme s'il était au siège. Mais un visiteur dans le hall ne doit jamais voir le réseau des finances.</p></article>
+<article class="chap rv"><span class="num">01</span><h2>Le défi</h2><p>La Banque Nordia est née à Montréal. Elle ouvre trois agences à Toronto : <b>Midtown</b>, le <b>Financial District</b> et <b>The Beaches</b>. Le client veut que chaque employé, peu importe la ville, se connecte comme s'il était au siège. Mais un visiteur dans le hall ne doit jamais voir le réseau des finances : des <b>ACL</b> le bloquent dès l'entrée.</p></article>
 <article class="chap rv"><span class="num">02</span><h2>Le même plan partout</h2><p>Chaque agence reçoit les <b>7 mêmes VLAN</b> : admin, finance, Wi-Fi employés, Wi-Fi visiteurs, serveurs, voix et IoT. Seul le 3<sup>e</sup> octet change selon le site. Un technicien qui connaît une agence connaît les quatre.</p></article>
 <article class="chap rv"><span class="num">03</span><h2>Montréal ↔ Toronto</h2><p>Les deux villes passent par Internet, chez le même FAI. Pour que ça reste un réseau privé, un <b>tunnel GRE</b> (10.10.10.0/30), <b>chiffré avec IPsec</b>, relie le routeur de Montréal à celui du Financial District. GRE transporte le trafic entre les sites, IPsec le rend illisible pour n'importe qui sur Internet. Le Financial District relie ensuite Midtown et The Beaches par deux liens séries en /30.</p></article>
-<article class="chap rv"><span class="num">04</span><h2>Un bureau intelligent</h2><p>Téléphones IP Cisco 7960 sur le VLAN voix, points d'accès légers pilotés par un <b>WLC</b>, et tout le bâtiment connecté sur son propre VLAN : caméras, portes, détecteurs de mouvement et de fumée, sirènes, climatiseurs, fenêtres, porte de garage.</p></article>
+<article class="chap rv"><span class="num">04</span><h2>Un bureau intelligent</h2><p>Téléphones IP Cisco 7960 sur le VLAN voix, points d'accès <b>lightweight</b> pilotés par un <b>WLC</b> (chaque WLAN relié à son VLAN), et tout le bâtiment connecté sur son propre VLAN : caméras, portes, détecteurs de mouvement et de fumée, sirènes, climatiseurs, fenêtres, porte de garage.</p></article>
 </section>
 
 <section class="pj-map rv"><div class="sec-h"><div><small>LA CARTE</small><h2>Touche une agence</h2></div></div>
@@ -118,7 +120,8 @@ def build(head, BG, bar, FOOT, END):
 
 <section class="pj-learn rv"><h2>Ce que ce projet m'a appris</h2><ul>
 <li><b>Un plan d'adressage logique</b> fait gagner des heures de dépannage.</li>
-<li><b>Séparer les VLAN</b>, c'est la première ligne de sécurité : les visiteurs ne voient jamais la finance.</li>
+<li><b>Séparer les VLAN</b> et poser des <b>ACL</b>, c'est la première ligne de sécurité : les visiteurs ne voient jamais la finance.</li>
+<li>Un <b>WLC avec des AP lightweight</b>, c'est une seule config pour toutes les bornes, au lieu de les régler une par une.</li>
 <li><b>GRE relie</b> deux sites à travers Internet comme s'ils étaient voisins, et <b>IPsec chiffre</b> tout ce qui passe dedans.</li>
 <li>Les <b>objets connectés</b> ont leur place, mais sur leur propre VLAN, loin des postes de travail.</li></ul></section>
 
