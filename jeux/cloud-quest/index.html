@@ -170,6 +170,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;l
 .stat span{display:block;font-family:var(--mono);font-size:20px;color:var(--sky)}
 .cta{background:linear-gradient(135deg,#132552,#1d1340);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:800;line-height:1.4;width:100%;box-sizing:border-box}
 .cta a{color:var(--sky)}
+.dlr{width:100%;background:var(--sky);color:#00263a;box-shadow:0 5px 0 #0d6f94}.dlr:active{box-shadow:0 1px 0 #0d6f94}.dlr[disabled]{opacity:.6}
 .row{display:flex;gap:10px;width:100%}.row .btn{flex:1}
 .res-hero{width:150px;height:150px}
 .res-hero svg{width:100%;height:100%}
@@ -242,7 +243,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
   <div class="verdict" id="verdict"></div>
   <div class="statrow" id="stats"></div>
   <div class="cta" data-t="cta">📸 Fais une capture d'écran et tague <b>@backbone__o</b><br>Les leçons vidéo AZ-900 : <a href="https://www.instagram.com/backbone__o/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@backbone_000" target="_blank" rel="noopener">TikTok</a><br>Commente <b>« AZURE »</b> sous une vidéo pour recevoir le plan 14 jours.</div>
-  <div class="row"><button class="btn ghost" id="tomap" data-t="map">Carte</button><button class="btn" id="again" data-t="again">Rejouer</button></div>
+  <button class="btn dlr" id="dlres" type="button">📄 Télécharger mon résultat</button><div class="row"><button class="btn ghost" id="tomap" data-t="map">Carte</button><button class="btn" id="again" data-t="again">Rejouer</button></div>
 </section>
 
 </div>
@@ -535,7 +536,7 @@ function ask(){const q=G.qs[G.i];const total=G.mode==="boss"?"BOSS":"Q "+(G.i+1)
  $("#explain").hidden=true;$("#next").hidden=true;$("#qcard").scrollTop=0;
  let tk=G.time*10;const bar=$("#tbar"),tm=$("#timer");tm.classList.remove("low");bar.style.transform="scaleX(1)";clearInterval(timer);
  timer=setInterval(()=>{tk--;bar.style.transform=`scaleX(${tk/(G.time*10)})`;if(tk<=50){tm.classList.add("low");if(tk%10===0)SFX.tick()}if(tk<=0){clearInterval(timer);answer(-1,true)}},100);G.t0=Date.now()}
-function answer(i,timeout){clearInterval(timer);const q=G.qs[G.i];const ok=i===q.a;
+function answer(i,timeout){clearInterval(timer);const q=G.qs[G.i];const ok=i===q.a;(G.log=G.log||[]).push({q:q.q,o:q.o,a:q.a,c:i,ok,e:q.e||""});
  document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
  if(ok){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.right++;const mult=Math.min(G.combo,4);const left=Math.max(0,G.time-(Date.now()-G.t0)/1000);const pts=100*mult+Math.round(left*5);G.score+=pts;
   if(G.mode==="boss")bossHit({pts,mult});else happyFx({pts,mult})}
@@ -598,6 +599,44 @@ function bossHit(c){SFX.zap();heroAnim("attack",600);fx(`<div class="bolt">⚡</
   if(G.hp<=0){$("#stage").classList.add("slowmo");setTimeout(()=>{SFX.boom();m.className="monster dead";confetti(160);SFX.win();fx(`<div class="say" style="left:8%;top:6%">${bt(G.bid,"win")}</div>`,3000)},300)}},420)}
 function bossAttack(timeout){const m=$("#monster");m.className="monster roar";SFX.boom();setTimeout(()=>{shake();heroAnim("hurt",800);fx(`<div class="say" style="right:34%;top:4%;left:auto">${timeout?t("slow"):""}${bt(G.bid,"taunts")[Math.random()*4|0]}</div>`,1800)},300);setTimeout(()=>m.className="monster",900)}
 
+
+/* ---------- downloadable report (PDF) ---------- */
+let LAST=null;
+const RL={fr:{btn:"📄 Télécharger mon résultat",wait:"Préparation du PDF…",err:"Téléchargement impossible ici. Ouvre le jeu dans Safari ou Chrome.",title:"Mon résultat",day:"Jour",boss:"Combat de boss",fin:"Examen final",score:"Score",good:"Bonnes réponses",combo:"Meilleur combo",date:"Date",miss:"Questions ratées",ok:"Questions réussies",rest:"Questions non atteintes",yours:"Ta réponse",right:"Bonne réponse",none:"Pas de réponse (temps écoulé)",why:"Explication",tip:"Revois les questions ratées, puis rejoue le module pour les réussir.",foot:"Cloud Quest AZ-900 · BACKBONE 0 · davelionel.github.io/backbone · non affilié à Microsoft",file:"CloudQuest_Resultat"},
+ en:{btn:"📄 Download my results",wait:"Preparing PDF…",err:"Download not possible here. Open the game in Safari or Chrome.",title:"My results",day:"Day",boss:"Boss fight",fin:"Final exam",score:"Score",good:"Correct answers",combo:"Best combo",date:"Date",miss:"Missed questions",ok:"Correct questions",rest:"Questions not reached",yours:"Your answer",right:"Correct answer",none:"No answer (time ran out)",why:"Explanation",tip:"Review the missed questions, then replay the module to ace them.",foot:"Cloud Quest AZ-900 · BACKBONE 0 · davelionel.github.io/backbone · not affiliated with Microsoft",file:"CloudQuest_Results"},
+ es:{btn:"📄 Descargar mi resultado",wait:"Preparando el PDF…",err:"No se puede descargar aquí. Abre el juego en Safari o Chrome.",title:"Mi resultado",day:"Día",boss:"Combate de jefe",fin:"Examen final",score:"Puntuación",good:"Respuestas correctas",combo:"Mejor combo",date:"Fecha",miss:"Preguntas falladas",ok:"Preguntas acertadas",rest:"Preguntas no alcanzadas",yours:"Tu respuesta",right:"Respuesta correcta",none:"Sin respuesta (se acabó el tiempo)",why:"Explicación",tip:"Repasa las preguntas falladas y vuelve a jugar el módulo.",foot:"Cloud Quest AZ-900 · BACKBONE 0 · davelionel.github.io/backbone · no afiliado a Microsoft",file:"CloudQuest_Resultado"}};
+const rl=k=>(RL[S.lang]||RL.fr)[k];
+function setDlLabel(){const b=$("#dlres");if(b){b.textContent=rl("btn");b.disabled=false}}
+function loadPDF(){return new Promise((ok,ko)=>{if(window.jspdf)return ok(window.jspdf);const sc=document.createElement("script");sc.src="jspdf.umd.min.js";sc.onload=()=>window.jspdf?ok(window.jspdf):ko();sc.onerror=ko;document.head.appendChild(sc)})}
+const clean=x=>String(x==null?"":x).replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,"...").replace(/[–—]/g,"-").replace(/→/g,"->").replace(/[^\x00-\xFF]/g,"").replace(/\s+/g," ").trim();
+async function downloadReport(){if(!LAST)return;const b=$("#dlres");b.disabled=true;b.textContent=rl("wait");
+ try{const {jsPDF}=await loadPDF();const d=new jsPDF({unit:"mm",format:"a4"});const W=210,M=16,CW=W-2*M;let y=0;
+  const page=()=>{d.setFillColor(7,11,24);d.rect(0,0,W,14,"F");d.setTextColor(255,207,58);d.setFont("helvetica","bold");d.setFontSize(11);d.text("CLOUD QUEST · AZ-900",M,9.3);d.setTextColor(69,212,255);d.text("BACKBONE 0",W-M,9.3,{align:"right"});
+   d.setTextColor(130,140,160);d.setFont("helvetica","normal");d.setFontSize(7.5);d.text(clean(rl("foot")),W/2,290,{align:"center"});y=24};
+  const need=h=>{if(y+h>280){d.addPage();page()}};
+  const para=(txt,size,style,col,indent=0,gap=1.6)=>{d.setFont("helvetica",style);d.setFontSize(size);d.setTextColor(...col);const lines=d.splitTextToSize(clean(txt),CW-indent);const lh=size*.42;need(lines.length*lh+gap);lines.forEach(l=>{d.text(l,M+indent,y);y+=lh});y+=gap};
+  page();
+  const what=LAST.mode==="boss"?(LAST.final?rl("fin"):rl("boss")):`${rl("day")} ${LAST.day} · ${t("days")[LAST.day-1]}`;
+  para(rl("title"),20,"bold",[20,24,40],0,1);para(what,13,"bold",[47,107,255],0,3);
+  d.setDrawColor(220,226,240);d.setFillColor(245,248,255);d.roundedRect(M,y,CW,24,3,3,"FD");
+  const box=(x,lab,val,col)=>{d.setFont("helvetica","normal");d.setFontSize(8.5);d.setTextColor(110,120,145);d.text(clean(lab),x,y+8);d.setFont("helvetica","bold");d.setFontSize(15);d.setTextColor(...col);d.text(clean(val),x,y+17)};
+  const pct=Math.round(LAST.right/Math.max(1,LAST.n)*100);
+  box(M+5,rl("good"),`${LAST.right}/${LAST.n} (${pct} %)`,LAST.win?[22,150,80]:[200,40,60]);box(M+68,rl("score"),num(LAST.score)+" pts",[20,24,40]);box(M+120,rl("date"),new Date().toLocaleDateString(t("loc")),[20,24,40]);y+=30;
+  para(LAST.medal,13,"bold",[168,65,15],0,1);para(LAST.verdict,10,"normal",[60,70,95],0,4);
+  const item=(k,r,kind)=>{const col=kind==="miss"?[200,40,60]:kind==="ok"?[22,150,80]:[110,120,145];
+   d.setFont("helvetica","bold");d.setFontSize(10.5);const ql=d.splitTextToSize(clean(`${k}. ${r.q}`),CW-6);need(ql.length*4.6+22);
+   d.setFillColor(...col);d.rect(M,y-3.6,1.6,ql.length*4.6+2,"F");d.setTextColor(20,24,40);ql.forEach(l=>{d.text(l,M+5,y);y+=4.6});y+=1;
+   if(kind!=="rest")para(`${rl("yours")} : ${r.c<0?rl("none"):r.o[r.c]}`,9.5,"normal",kind==="ok"?[22,150,80]:[200,40,60],5,.8);
+   if(kind!=="ok")para(`${rl("right")} : ${r.o[r.a]}`,9.5,"bold",[22,150,80],5,.8);
+   if(r.e)para(`${rl("why")} : ${r.e}`,9.5,"normal",[70,80,105],5,0);y+=4};
+  const sec=(title,arr,kind,col)=>{if(!arr.length)return;need(14);d.setFont("helvetica","bold");d.setFontSize(13);d.setTextColor(...col);d.text(clean(`${title} (${arr.length})`),M,y);y+=2;d.setDrawColor(...col);d.line(M,y,W-M,y);y+=7;arr.forEach((r,i)=>item(i+1,r,kind))};
+  const miss=LAST.log.filter(r=>!r.ok),good=LAST.log.filter(r=>r.ok),rest=LAST.rest.map(q=>({q:q.q,o:q.o,a:q.a,c:-1,e:q.e||""}));
+  sec(rl("miss"),miss,"miss",[200,40,60]);sec(rl("ok"),good,"ok",[22,150,80]);sec(rl("rest"),rest,"rest",[110,120,145]);
+  if(miss.length)para(rl("tip"),10,"italic",[47,107,255],0,0);
+  const name=`${rl("file")}_${LAST.mode==="boss"?"Boss":rl("day")+LAST.day}_${new Date().toISOString().slice(0,10)}.pdf`;
+  d.save(name);setDlLabel()}
+ catch(e){b.textContent=rl("err");setTimeout(setDlLabel,3500)}}
+
 /* ---------- result ---------- */
 function finish(){clearInterval(timer);const boss=G.mode==="boss";const n=boss?G.i+1:G.qs.length;
  const win=boss?G.hp<=0:(G.lives>0&&G.right>=G.lv.need);
@@ -611,6 +650,7 @@ function finish(){clearInterval(timer);const boss=G.mode==="boss";const n=boss?G
  else{medal=t("lM");verdict=t("lV")(G.lv.need,n)}
  $("#reshero").innerHTML=charSVG(S.hero,U());$("#reshero").firstChild.style.animation=win?"happy .9s 2":"hurt .7s 2";
  $("#medal").textContent=medal;$("#bigscore").textContent=num(G.score)+" pts";$("#verdict").textContent=verdict;
+ LAST={mode:G.mode,day:G.lv&&G.lv.day,bid:G.bid,final:G.final,score:G.score,right:G.right,n,medal,verdict,win,maxCombo:G.maxCombo,log:(G.log||[]).slice(),rest:G.qs.slice((G.log||[]).length),hero:S.hero,lang:S.lang};setDlLabel();
  $("#stats").innerHTML=`<div class="stat"><span>${G.right}/${n}</span>${t("st")[0]}</div><div class="stat"><span>×${Math.min(G.maxCombo,4)||1}</span>${t("st")[1]}</div><div class="stat"><span>${num(S.best[G.key])}</span>${t("st")[2]}</div>`;
  stopMusic();show("result");if(win){SFX.win();confetti(140)}else SFX.lose();setTimeout(()=>{if(document.querySelector("#result").hidden===false)music("menu")},2200);
  $("#again").onclick=()=>{SFX.click();boss?startBoss(G.bid):startLevel(G.lv)}}
@@ -624,6 +664,8 @@ function confetti(n){if(matchMedia("(prefers-reduced-motion: reduce)").matches)r
  if(!raf)loop()}
 function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0);parts.forEach(p=>{p.vy+=.5*devicePixelRatio;p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.life/30);cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});raf=parts.length?requestAnimationFrame(loop):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
 applyLang();
+
+$("#dlres").onclick=downloadReport;
 </script>
 
 </body></html>
