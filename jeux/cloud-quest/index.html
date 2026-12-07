@@ -171,7 +171,14 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;l
 .cta{background:linear-gradient(135deg,#132552,#1d1340);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:800;line-height:1.4;width:100%;box-sizing:border-box}
 .cta a{color:var(--sky)}
 .dlr{width:100%;background:var(--sky);color:#00263a;box-shadow:0 5px 0 #0d6f94}.dlr:active{box-shadow:0 1px 0 #0d6f94}.dlr[disabled]{opacity:.6}
-.row{display:flex;gap:10px;width:100%}.row .btn{flex:1}
+.row{display:flex;gap:10px;width:100%}
+.svbtn{align-self:center}
+.node.resume{border-color:var(--sky);background:linear-gradient(90deg,#0d2b48,var(--panel))}.node.resume .n{background:var(--sky);color:#00263a}
+.sv{position:fixed;inset:0;z-index:60;background:rgba(3,6,15,.82);display:grid;place-items:center;padding:16px}
+.svin{width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.svin p{margin:0;color:var(--muted);font-weight:700;line-height:1.35}
+.svin textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:#0b1328;color:var(--ink);font:700 12px var(--mono);padding:10px;resize:none;word-break:break-all}
+.svmsg{min-height:1.2em}.svmsg.ok{color:var(--good)!important}.svmsg.bad{color:var(--bad)!important}.row .btn{flex:1}
 .res-hero{width:150px;height:150px}
 .res-hero svg{width:100%;height:100%}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
@@ -181,6 +188,17 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 </style>
 
 <canvas id="confetti"></canvas>
+<div class="sv" id="svbox" hidden><div class="svin" role="dialog" aria-modal="true" aria-labelledby="svt">
+ <h3 id="svt">💾 Ma sauvegarde</h3>
+ <p id="svp1">Ta progression est enregistrée automatiquement sur cet appareil. Pour la retrouver sur un autre téléphone ou ordinateur, copie ton code :</p>
+ <textarea id="svcode" readonly rows="3"></textarea>
+ <button class="btn" id="svcopy" type="button">Copier mon code</button>
+ <p id="svp2">Tu as déjà un code ? Colle-le ici :</p>
+ <textarea id="svin" rows="3" placeholder="CQ1-..."></textarea>
+ <button class="btn ghost" id="svload" type="button">Restaurer ma progression</button>
+ <p id="svmsg" class="svmsg"></p>
+ <button class="iconbtn" id="svclose" type="button">Fermer</button>
+</div></div>
 <div id="app">
 
 <section class="screen" id="title">
@@ -202,6 +220,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 <section class="screen" id="map" hidden>
   <div class="topbar"><button class="iconbtn" data-back="select" data-t="heroesBack">← Héros</button><h2 style="font-size:22px" data-t="mapTitle">Carte des 14 jours</h2><span style="display:flex;gap:6px"><button class="iconbtn" data-lang>🌐 FR</button><button class="iconbtn" id="snd1" aria-label="Son">🔊</button></span></div>
   <div class="best" id="bestline"></div>
+  <button class="iconbtn svbtn" id="svopen" type="button">💾 Ma sauvegarde</button>
   <div class="map" id="nodes"></div>
 </section>
 
@@ -452,7 +471,7 @@ function music(name){const c=ac();if(!c||!mGain())return;if(M.track===name)retur
 function stopMusic(){clearInterval(M.iv);M.track=null}
 
 /* ---------- language switch ---------- */
-function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll("[data-t]").forEach(el=>{const v=t(el.dataset.t);if(el.dataset.t==="cta")el.innerHTML=v;else el.textContent=v});
+function applyLang(){setTimeout(()=>{const b=document.getElementById("svopen");if(b&&typeof sv==="function")b.textContent=sv("btn")});document.documentElement.lang=S.lang;document.querySelectorAll("[data-t]").forEach(el=>{const v=t(el.dataset.t);if(el.dataset.t==="cta")el.innerHTML=v;else el.textContent=v});
  document.querySelectorAll("[data-lang]").forEach(b=>b.textContent="🌐 "+S.lang.toUpperCase());
  if(!$("#select").hidden)renderHeroes();if(!$("#map").hidden)renderMap()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;S.lang=LANGS[(LANGS.indexOf(S.lang)+1)%3];store.set("lang",S.lang);try{SFX.click()}catch(_){}applyLang()});
@@ -473,6 +492,7 @@ function renderMap(){
  const total=Object.values(S.best).reduce((a,b)=>a+b,0);
  $("#bestline").textContent=total?`${t("best")}${num(total)} pts`:"";
  let h="";
+ h+=resumeNode();
  t("days").forEach((tt,i)=>{const d=i+1;const lv=LEVELS.find(l=>l.day===d);
   const unl=lv&&(d===1||S.done["d"+(d-1)]);
   if(lv&&!unl)h+=`<div class="node locked"><span class="n">🔒</span><span class="t"><b>${t("day")} ${d} · ${tt}</b><small>${t("lockD")(d-1)}</small></span></div>`;
@@ -483,6 +503,7 @@ function renderMap(){
  $("#nodes").innerHTML=h;
  document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{SFX.click();startLevel(LEVELS.find(l=>l.day==b.dataset.lv))});
  document.querySelectorAll("[data-boss]").forEach(b=>b.onclick=()=>{SFX.click();startBoss(b.dataset.boss)});
+ const rb=$("#resume");if(rb)rb.onclick=()=>{SFX.click();resumeRun()};
 }
 
 /* ---------- stage ---------- */
@@ -544,7 +565,7 @@ function answer(i,timeout){clearInterval(timer);const q=G.qs[G.i];const ok=i===q
  hud();
  const ex=$("#explain");ex.innerHTML=(ok?t("ok"):timeout?t("to"):t("bad"))+q.e;ex.hidden=false;
  const end=G.lives<=0||(G.mode==="boss"?G.hp<=0||G.i>=G.qs.length-1:G.i>=G.qs.length-1);
- const nx=$("#next");nx.textContent=end?t("res"):t("next");nx.hidden=false;nx.onclick=()=>{SFX.click();if(end)finish();else{G.i++;ask()}};
+ const nx=$("#next");nx.textContent=end?t("res"):t("next");nx.hidden=false;nx.onclick=()=>{SFX.click();if(end)finish();else{G.i++;saveRun();ask()}};
  setTimeout(()=>ex.scrollIntoView({block:"nearest",behavior:"smooth"}),50)}
 
 /* ---------- boss ---------- */
@@ -638,7 +659,7 @@ async function downloadReport(){if(!LAST)return;const b=$("#dlres");b.disabled=t
  catch(e){b.textContent=rl("err");setTimeout(setDlLabel,3500)}}
 
 /* ---------- result ---------- */
-function finish(){clearInterval(timer);const boss=G.mode==="boss";const n=boss?G.i+1:G.qs.length;
+function finish(){clearInterval(timer);clearRun();const boss=G.mode==="boss";const n=boss?G.i+1:G.qs.length;
  const win=boss?G.hp<=0:(G.lives>0&&G.right>=G.lv.need);
  if(win){S.done[G.key]=true;store.set("done",S.done)}
  if(!S.best[G.key]||G.score>S.best[G.key]){S.best[G.key]=G.score;store.set("best",S.best)}
@@ -655,7 +676,7 @@ function finish(){clearInterval(timer);const boss=G.mode==="boss";const n=boss?G
  stopMusic();show("result");if(win){SFX.win();confetti(140)}else SFX.lose();setTimeout(()=>{if(document.querySelector("#result").hidden===false)music("menu")},2200);
  $("#again").onclick=()=>{SFX.click();boss?startBoss(G.bid):startLevel(G.lv)}}
 $("#tomap").onclick=()=>{SFX.click();music("menu");renderMap();show("map")};
-$("#quit").onclick=()=>{clearInterval(timer);SFX.click();music("menu");renderMap();show("map")};
+$("#quit").onclick=()=>{clearInterval(timer);SFX.click();if(G){const answered=(G.log||[]).length>G.i;const end=G.lives<=0||(G.mode==="boss"&&G.hp<=0)||(answered&&G.i>=G.qs.length-1);if(end)clearRun();else{if(answered)G.i++;saveRun()}}music("menu");renderMap();show("map")};
 
 /* ---------- confetti ---------- */
 const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[],raf=0;
@@ -666,6 +687,35 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.lif
 applyLang();
 
 $("#dlres").onclick=downloadReport;
+
+/* ---------- save: resume + transfer code ---------- */
+const SVT={fr:{resume:"Reprendre",q:"Question",boss:"Combat de boss",title:"💾 Ma sauvegarde",btn:"💾 Ma sauvegarde",p1:"Ta progression est enregistrée automatiquement sur cet appareil. Pour la retrouver sur un autre téléphone ou ordinateur, copie ton code :",copy:"Copier mon code",copied:"Code copié ✓",p2:"Tu as déjà un code ? Colle-le ici :",load:"Restaurer ma progression",okm:"Progression restaurée ✓",bad:"Code invalide. Vérifie que tu l'as copié en entier.",close:"Fermer",empty:"Aucune progression pour l'instant : joue un jour pour créer ton code."},
+ en:{resume:"Resume",q:"Question",boss:"Boss fight",title:"💾 My save",btn:"💾 My save",p1:"Your progress is saved automatically on this device. To get it back on another phone or computer, copy your code:",copy:"Copy my code",copied:"Code copied ✓",p2:"Already have a code? Paste it here:",load:"Restore my progress",okm:"Progress restored ✓",bad:"Invalid code. Make sure you copied all of it.",close:"Close",empty:"No progress yet: play a day to create your code."},
+ es:{resume:"Continuar",q:"Pregunta",boss:"Combate de jefe",title:"💾 Mi partida",btn:"💾 Mi partida",p1:"Tu progreso se guarda automáticamente en este dispositivo. Para recuperarlo en otro teléfono u ordenador, copia tu código:",copy:"Copiar mi código",copied:"Código copiado ✓",p2:"¿Ya tienes un código? Pégalo aquí:",load:"Restaurar mi progreso",okm:"Progreso restaurado ✓",bad:"Código no válido. Asegúrate de copiarlo entero.",close:"Cerrar",empty:"Aún no hay progreso: juega un día para crear tu código."}};
+const sv=k=>(SVT[S.lang]||SVT.fr)[k];
+function saveRun(){if(!G)return;store.set("run",{mode:G.mode,day:G.lv&&G.lv.day,bid:G.bid,qs:G.qs,i:G.i,lives:G.lives,score:G.score,combo:G.combo,maxCombo:G.maxCombo,right:G.right,hp:G.hp,log:G.log||[],lang:S.lang})}
+function clearRun(){try{localStorage.removeItem("cq_run")}catch(e){}}
+function resumeNode(){const r=store.get("run",null);if(!r||!r.qs)return"";
+ const what=r.mode==="boss"?sv("boss"):`${t("day")} ${r.day}`;
+ return `<button class="node resume" id="resume"><span class="n">▶</span><span class="t"><b>${sv("resume")} · ${what}</b><small>${sv("q")} ${r.i+1}/${r.qs.length} · ${num(r.score)} pts</small></span></button>`}
+function resumeRun(){const r=store.get("run",null);if(!r)return;
+ const patch=()=>{Object.assign(G,{qs:r.qs,i:r.i,lives:r.lives,score:r.score,combo:r.combo,maxCombo:r.maxCombo,right:r.right,log:r.log||[]});if(r.mode==="boss"){G.hp=r.hp;$("#bossbar").style.width=(G.hp/G.maxhp*100)+"%"}hud()};
+ if(r.mode==="boss"){startBoss(r.bid);patch()}else{const lv=LEVELS.find(l=>l.day===r.day);if(!lv){clearRun();return}startLevel(lv);patch();ask()}}
+const enc=o=>"CQ1-"+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dec=c=>{c=c.trim().replace(/\s+/g,"");if(!c.startsWith("CQ1-"))throw 0;c=c.slice(4).replace(/-/g,"+").replace(/_/g,"/");while(c.length%4)c+="=";return JSON.parse(decodeURIComponent(escape(atob(c))))};
+function saveCode(){const d=Object.keys(S.done).filter(k=>S.done[k]);if(!d.length&&!Object.keys(S.best).length)return"";return enc({v:1,h:S.hero,d,b:S.best})}
+function openSave(){const c=saveCode();$("#svt").textContent=sv("title");$("#svp1").textContent=c?sv("p1"):sv("empty");$("#svcode").value=c;$("#svcode").hidden=!c;$("#svcopy").hidden=!c;
+ $("#svcopy").textContent=sv("copy");$("#svp2").textContent=sv("p2");$("#svload").textContent=sv("load");$("#svclose").textContent=sv("close");$("#svin").value="";$("#svmsg").textContent="";$("#svmsg").className="svmsg";$("#svbox").hidden=false}
+$("#svopen").onclick=()=>{SFX.click();openSave()};
+$("#svclose").onclick=()=>{$("#svbox").hidden=true};
+$("#svbox").onclick=e=>{if(e.target.id==="svbox")$("#svbox").hidden=true};
+$("#svcopy").onclick=async()=>{const ta=$("#svcode");try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();try{document.execCommand("copy")}catch(e2){}}$("#svcopy").textContent=sv("copied");setTimeout(()=>$("#svcopy").textContent=sv("copy"),1800)};
+$("#svload").onclick=()=>{const m=$("#svmsg");try{const o=dec($("#svin").value);if(!o||o.v!==1||!Array.isArray(o.d))throw 0;
+  const done={};o.d.forEach(k=>{if(typeof k==="string")done[k]=true});const best={};Object.entries(o.b||{}).forEach(([k,v])=>{if(typeof v==="number")best[k]=v});
+  S.done=Object.assign({},S.done,done);Object.entries(best).forEach(([k,v])=>{if(!S.best[k]||v>S.best[k])S.best[k]=v});if(typeof o.h==="string"&&HEROES.some(x=>x.id===o.h)){S.hero=o.h;store.set("hero",S.hero)}
+  store.set("done",S.done);store.set("best",S.best);m.textContent=sv("okm");m.className="svmsg ok";SFX.good&&SFX.good();renderMap();$("#svopen").textContent=sv("btn")}
+ catch(e){m.textContent=sv("bad");m.className="svmsg bad"}};
+
 </script>
 
 </body></html>
