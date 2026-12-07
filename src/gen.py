@@ -192,6 +192,11 @@ case_html='''<div class="band-glow"></div>
 </div></section>
 '''
 os.makedirs('projets',exist_ok=True); proj_html=build_proj(head,BG,bar,FOOT,END)
-h=h.replace('%%CASE%%','%%CASE%%'+proj_html).replace('%%CATS%%',cats_html).replace('%%CASE%%',case_html)
+game_html='''<div class="sec-h" id="jeu"><div><small>JEU · AZ-900</small><h2 class="rv">Révise en jouant</h2><p class="rv" data-d="80">Cloud Quest : ton jeu pour préparer la certification Azure Fundamentals.</p></div></div>
+<a class="pj-home rv gm" href="jeux/cloud-quest/"><div class="pj-img"><img src="assets/jeux/cloud-quest.jpg" alt="Cloud Quest AZ-900, le jeu" loading="lazy"><span class="pj-live">● JOUABLE GRATUITEMENT</span></div>
+<div class="pj-txt"><span class="pill">CLOUD QUEST</span><h3>Sauve le data center, apprends l\'AZ-900</h3><p>Le data center brûle, le boss panique et la facture explose. Choisis ton héros, réponds juste, bats les boss… et apprends le cloud Azure sans t\'ennuyer.</p>
+<div class="pj-stats"><div><b>4</b><span>héros</span></div><div><b>AZ-900</b><span>certification</span></div><div><b>0 $</b><span>gratuit</span></div></div><span class="pj-go">Jouer <i>→</i></span></div></a>
+'''
+h=h.replace('%%CASE%%','%%CASE%%'+proj_html+game_html).replace('%%CATS%%',cats_html).replace('%%CASE%%',case_html)
 open('index.html','w').write(h)
 print('TP',len(TPS),'cmds',ncmd)

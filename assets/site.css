@@ -524,3 +524,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @keyframes fabping { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35, 1.6); } }
 @keyframes fabfloat { 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .fab, .fab::before { animation: none !important; } }
+
+/* game card */
+#jeu{margin-top:90px}
+.pj-home.gm .pj-img{background:#070b18}
+.pj-home.gm .pj-img img{object-position:50% 50%}
+.pj-home.gm .pill{color:#ffcf3a;border-color:#ffcf3a66}
+.pj-home.gm .pj-go{background:#ffcf3a;color:#1b1300;box-shadow:0 0 24px #ffcf3a55}
+.pj-home.gm:hover,.pj-home.gm.act{border-color:#ffcf3a88;box-shadow:0 30px 80px #000a,0 0 60px #ffcf3a22}
+.pj-home.gm .pj-live::first-letter{color:#3ddc84}
