@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Area 0 Quiz</title>
+<meta name="claude:search" content="Quiz IT automatique pour un live TikTok : questions de support informatique, réseau et cybersécurité, chrono, réponses A B C D à écrire dans le chat, voix qui lit les questions. Format vertical 9:16 style BACKBONE 0, fond sombre bleu nuit et cyan. Jeu-questionnaire en boucle, comme un jeu télé.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=JetBrains+Mono:wght@500;800&family=Orbitron:wght@900&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+/* VOICE occasion, a TV quiz show for a tech live
+   IDEA a game-show screen captured by TikTok Live Studio
+   PICTURE the question card with four answer tiles and a draining timer
+   COLOUR night navy ground, cyan, amber, green for right, red for time
+   TYPE Inter 900 for questions, JetBrains Mono for commands
+   LAYOUT fixed 1080x1920 stage scaled to fit the window */
+html,body{height:100%;margin:0;background:#02060f;overflow:hidden}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;overflow:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef4ff;
+ background:radial-gradient(70% 35% at 50% 0%,#12305a,transparent 70%),radial-gradient(70% 40% at 50% 100%,#0d3a4a,transparent 70%),#050a16}
+#bg{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 45%}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 30%,rgba(2,5,12,.55) 70%,rgba(2,5,12,.9));pointer-events:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+#intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:9;opacity:0}
+#intro .n{font:900 210px Orbitron,Inter,sans-serif;color:#3ee0ff;text-shadow:0 0 60px rgba(62,224,255,.9),0 0 140px rgba(62,224,255,.5)}
+#intro .k{font:800 44px Inter,sans-serif;letter-spacing:14px;color:#fff;margin-bottom:10px}
+#flash{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(61,220,132,.35),transparent 65%)}
+#stage:before{content:none}
+@keyframes grid{to{background-position:0 60px,60px 0}}
+.top,.meta,#qcard,#opts,#timer,#exp,#band,.tick{z-index:3}
+.top{position:absolute;left:60px;right:60px;top:70px;display:flex;justify-content:space-between;align-items:center}
+.lg{display:flex;align-items:center;gap:10px;font:500 34px ui-monospace,"JetBrains Mono",Menlo,monospace;letter-spacing:.18em}
+.live{display:flex;align-items:center;gap:12px;padding:12px 22px;border-radius:40px;background:rgba(255,45,85,.15);border:2px solid #ff2d55;font-weight:900;font-size:26px;letter-spacing:3px}
+.live i{width:14px;height:14px;border-radius:50%;background:#ff2d55;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.meta{position:absolute;left:60px;right:60px;top:180px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:28px;color:#9fb2cf}
+.cat{padding:10px 22px;border-radius:30px;border:2px solid #3ee0ff;color:#3ee0ff;background:rgba(62,224,255,.1);letter-spacing:2px;text-transform:uppercase;font-size:24px}
+#qcard{position:absolute;left:60px;right:60px;top:270px;min-height:330px;padding:44px 46px;border-radius:36px;background:linear-gradient(180deg,rgba(18,40,78,.78),rgba(10,22,46,.82));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:3px solid rgba(62,224,255,.45);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(62,224,255,.12);display:flex;align-items:center}
+#q{font-family:Inter,system-ui;font-weight:900;font-size:58px;line-height:1.12;letter-spacing:-1px}
+#opts{position:absolute;left:60px;right:60px;top:660px;display:grid;gap:22px}
+.o{display:flex;align-items:center;gap:26px;padding:22px 28px;border-radius:26px;background:rgba(10,22,46,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(10px);border:3px solid rgba(255,255,255,.14);font-weight:800;font-size:40px;transition:transform .4s,opacity .4s,background .4s,border-color .4s}
+.o b{flex:none;width:86px;height:86px;border-radius:20px;display:grid;place-items:center;font-size:48px;font-weight:900;color:#00263a;background:#3ee0ff}
+.o.ok{background:rgba(61,220,132,.2);border-color:#3ddc84;transform:scale(1.04);box-shadow:0 0 50px rgba(61,220,132,.45)}
+.o.ok b{background:#3ddc84}
+.o.no{opacity:.28}
+.in{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.92)}}
+#timer{position:absolute;left:60px;right:60px;top:1335px}
+#tnum{position:absolute;right:0;top:-80px;font:900 64px Inter,system-ui;color:#ffc94d}
+#tbar{height:26px;border-radius:13px;background:rgba(255,255,255,.08);overflow:hidden}
+#tfill{height:100%;width:100%;border-radius:13px;background:linear-gradient(90deg,#3ddc84,#ffc94d,#ff4d5e)}
+#exp{position:absolute;left:60px;right:60px;top:1385px;padding:28px 34px;border-radius:26px;background:rgba(61,220,132,.12);border:3px solid #3ddc84;font-weight:700;font-size:34px;line-height:1.3;opacity:0;transition:opacity .4s}
+#exp.show{opacity:1}
+.tick{position:absolute;left:0;right:0;bottom:36px;text-align:center}
+#band{position:absolute;left:50px;right:50px;top:1560px;height:175px;border-radius:30px;background:linear-gradient(135deg,rgba(255,201,77,.16),rgba(62,224,255,.1));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:3px solid rgba(255,201,77,.6);box-shadow:0 0 50px rgba(255,201,77,.2);overflow:hidden;padding:22px 34px}
+#tlab{display:inline-block;font:900 24px Inter,system-ui;letter-spacing:4px;color:#00263a;background:#ffc94d;padding:6px 16px;border-radius:10px}
+#tbarx{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.08)}#tprog{display:block;height:100%;width:0;background:#ffc94d}
+#net{position:absolute;left:0;top:0;width:100%;height:96px}
+#tk{margin-top:12px;font-weight:800;font-size:40px;line-height:1.15;color:#fff}
+#tk b{color:#ffc94d}
+.tick span{display:inline-block;padding:22px 44px;border-radius:44px;font-size:42px!important;background:rgba(255,201,77,.14);border:3px solid #ffc94d;color:#ffe3a3;font-weight:900;font-size:36px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+#sub{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:40px;background:rgba(2,6,15,.88);text-align:center}
+#sub.show{display:flex}
+#sub h2{margin:0;font-size:84px;font-weight:900;line-height:1.05}
+#sub h2 span{color:#3ee0ff}
+#sub .btn{display:inline-flex;align-items:center;gap:22px;padding:26px 50px;border-radius:999px;background:#ff2d55;font-size:56px;font-weight:900;box-shadow:0 0 60px rgba(255,45,85,.6);animation:pulse 1.4s infinite}
+#dm{display:flex;flex-direction:column;gap:22px;align-items:stretch}
+#dm[hidden],#sub [hidden]{display:none!important}
+.dmrow{display:flex;align-items:center;gap:26px;padding:26px 40px;border-radius:28px;background:rgba(10,22,46,.85);border:3px solid rgba(62,224,255,.5);font-size:50px;font-weight:900;text-align:left;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.dmrow:nth-child(2){animation-delay:.25s;border-color:#ffc94d}.dmrow:nth-child(3){animation-delay:.5s;border-color:#3ddc84}
+.dmrow b{color:#ffc94d}
+.st{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#3ee0ff;color:#00263a;font-size:44px}
+#sub p{font-size:38px;font-weight:700;color:#c9d6ea;margin:0}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(2,6,15,.94);text-align:center;padding:80px}
+#start{z-index:20}#sub{z-index:15}
+#start[hidden]{display:none}
+#start h1{margin:0;font-size:96px;font-weight:900;line-height:1}
+#start h1 span{color:#3ee0ff}
+#start p{margin:0;font-size:34px;color:#9fb2cf;font-weight:600;line-height:1.4}
+#go{font:900 52px Inter,system-ui;color:#00263a;background:#3ee0ff;border:0;border-radius:30px;padding:30px 70px;cursor:pointer;box-shadow:0 0 60px rgba(62,224,255,.5)}
+.row{display:flex;gap:30px;align-items:center;font-size:32px;font-weight:700;color:#c9d6ea}
+.row select,.row input{font:700 30px Inter,system-ui;background:#0b1730;color:#fff;border:2px solid #3ee0ff;border-radius:14px;padding:10px 16px}
+#help{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:20px;color:#5f7391}
+@media (prefers-reduced-motion:reduce){#stage:before,.tick span,.live i{animation:none}}
+</style>
+<div id="stage">
+ <canvas id="bg" width="1080" height="1920"></canvas><div id="vig"></div><div id="flash"></div><canvas id="fx" width="1080" height="1920"></canvas><div id="intro"><div class="k">QUESTION</div><div class="n" id="inN">1</div></div>
+ <audio id="mus" src="music.mp3" loop preload="auto"></audio>
+ <div class="top"><div class="lg">BACKBONE<svg width="34" height="41" viewBox="0 0 100 120"><ellipse cx="50" cy="60" rx="34" ry="48" fill="none" stroke="#3ee0ff" stroke-width="9"/><circle cx="50" cy="60" r="6" fill="#fff"/><circle cx="20" cy="22" r="8" fill="#ffc94d"/><circle cx="80" cy="22" r="8" fill="#ffc94d"/><circle cx="20" cy="98" r="8" fill="#ffc94d"/><circle cx="80" cy="98" r="8" fill="#ffc94d"/></svg></div><div class="live"><i></i>AREA 0 QUIZ</div></div>
+ <div class="meta"><span id="num">Question 1</span><span class="cat" id="cat">Réseau</span></div>
+ <div id="qcard"><div id="q">Prêt ?</div></div>
+ <div id="opts"></div>
+ <div id="timer"><div id="tnum">20</div><div id="tbar"><div id="tfill"></div></div></div>
+ <div id="exp"></div>
+ <div id="band"><div id="tlab">💡 LE SAVAIS-TU ?</div><div id="tk"></div><div id="tbarx"><i id="tprog"></i></div></div>
+ <div class="tick"><span>💬 Écris A, B, C ou D dans le chat !</span></div>
+ <div id="sub"><h2 id="subh">Tu apprends<br>quelque chose ?<br><span>Abonne-toi</span> 🔔</h2><div class="btn" id="subb2">➕ S'abonner</div><div id="dm" hidden><div class="dmrow"><span class="st">1</span>➕ Abonne-toi</div><div class="dmrow"><span class="st">2</span>📩 Écris <b>QUIZ</b> en message privé</div><div class="dmrow"><span class="st">3</span>🎁 Reçois le quiz complet</div></div><p id="subp">On décode la tech en 60 secondes</p></div>
+ <div id="start"><h1>AREA 0<br><span>QUIZ</span></h1><p>200 questions de support TI, réseau et cybersécurité.<br>Ça tourne en boucle, avec chrono et effets sonores.</p>
+  <div class="row"><label for="dur">Chrono</label><select id="dur"><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select>
+  <label for="mu">Musique</label><select id="mu"><option value="0.22" selected>Activée</option><option value="0.12">Douce</option><option value="0">Coupée</option></select>
+  <label for="voice">Voix</label><select id="voice"><option value="0">Coupée</option></select></div>
+  <div class="row"><button id="test" type="button" style="font:800 28px Inter,system-ui;background:transparent;color:#3ee0ff;border:2px solid #3ee0ff;border-radius:14px;padding:10px 22px;cursor:pointer">🔊 Tester la voix</button></div>
+  <p id="vhint" style="font-size:24px"></p>
+  <button id="go" type="button">▶ Lancer le quiz</button>
+  <p style="font-size:24px">Pendant le live : Espace = pause · N = question suivante · F = plein écran</p></div>
+</div>
+<script>
+const QB=[
+["Windows","Quelle commande affiche l'adresse IP d'un PC Windows ?",["ipconfig","ping","tracert","netstat"],"ipconfig affiche l'adresse IP, le masque et la passerelle."],
+["Windows","Quelle commande vide le cache DNS sous Windows ?",["ipconfig /flushdns","ipconfig /renew","nslookup","arp -a"],"ipconfig /flushdns efface les adresses gardées en mémoire."],
+["Windows","Quelle commande force l'application des stratégies de groupe ?",["gpupdate /force","gpresult /r","sfc /scannow","netsh winsock reset"],"gpupdate /force applique tout de suite les GPO."],
+["Windows","Quelle commande répare les fichiers système de Windows ?",["sfc /scannow","chkdsk","diskpart","msconfig"],"sfc /scannow vérifie et remplace les fichiers système abîmés."],
+["Windows","Quel raccourci ouvre directement le Gestionnaire des tâches ?",["Ctrl + Maj + Échap","Ctrl + Alt + T","Win + T","Alt + F4"],"Ctrl + Maj + Échap ouvre le Gestionnaire des tâches sans passer par un menu."],
+["Windows","Quel raccourci verrouille rapidement un poste Windows ?",["Win + L","Win + D","Ctrl + L","Alt + L"],"Win + L verrouille la session. Réflexe de sécurité !"],
+["Windows","Quelle commande montre les stratégies de groupe appliquées ?",["gpresult /r","gpupdate","whoami","net user"],"gpresult /r affiche les GPO appliquées à l'utilisateur et au poste."],
+["Windows","Quel outil affiche les journaux d'erreurs de Windows ?",["L'Observateur d'événements","Le Gestionnaire de périphériques","Le Panneau de configuration","L'Éditeur du registre"],"L'Observateur d'événements garde l'historique des erreurs et alertes."],
+["Windows","Quelle commande vérifie et répare les erreurs d'un disque ?",["chkdsk","sfc","defrag","format"],"chkdsk /f corrige les erreurs du système de fichiers."],
+["Windows","Quelle commande affiche l'utilisateur connecté ?",["whoami","hostname","net view","ver"],"whoami affiche le domaine et le nom de l'utilisateur."],
+["Windows","Quelle commande affiche le nom de l'ordinateur ?",["hostname","whoami","ver","getmac"],"hostname donne le nom du poste."],
+["Windows","Quel raccourci ouvre la boîte Exécuter ?",["Win + R","Win + E","Ctrl + R","Alt + R"],"Win + R ouvre Exécuter, très pratique pour les .msc."],
+["Windows","Quel fichier ouvre le Gestionnaire de périphériques ?",["devmgmt.msc","diskmgmt.msc","services.msc","eventvwr.msc"],"devmgmt.msc ouvre le Gestionnaire de périphériques."],
+["Windows","Quel fichier ouvre la liste des services Windows ?",["services.msc","devmgmt.msc","gpedit.msc","compmgmt.msc"],"services.msc permet de démarrer ou redémarrer un service."],
+["Support TI","L'imprimante est hors ligne. Quel service redémarrer ?",["Le spouleur d'impression","Windows Update","Le client DHCP","Le pare-feu"],"Redémarrer le spouleur règle beaucoup de blocages d'impression."],
+["Windows","Quelle commande redémarre un PC immédiatement ?",["shutdown /r /t 0","shutdown /s","restart now","reboot -f"],"shutdown /r redémarre, /t 0 veut dire sans délai."],
+["Windows","Quelle commande affiche l'OS, la RAM et les mises à jour du PC ?",["systeminfo","hostname","ver","tasklist"],"systeminfo donne un résumé complet de la machine."],
+["Windows","Que fait le raccourci Win + Maj + S ?",["Une capture d'une zone de l'écran","Ouvrir les paramètres","Partager l'écran","Mettre en veille"],"Win + Maj + S lance l'outil de capture."],
+["Support TI","Un utilisateur dit « rien ne marche ». Premier réflexe ?",["Redémarrer et vérifier les câbles","Réinstaller Windows","Changer le disque","Acheter un PC"],"Toujours commencer simple : redémarrage et câbles."],
+["Réseau","Quel port utilise HTTPS ?",["443","80","22","25"],"HTTPS utilise le port 443. HTTP sans chiffrement utilise le 80."],
+["Réseau","Quel port utilise SSH ?",["22","21","23","3389"],"SSH, l'accès à distance chiffré, utilise le port 22."],
+["Réseau","Quel port utilise le Bureau à distance, RDP ?",["3389","443","22","8080"],"RDP écoute sur le port 3389."],
+["Réseau","Quel port utilise le DNS ?",["53","67","110","143"],"Le DNS répond sur le port 53."],
+["Réseau","Quel service donne automatiquement une adresse IP ?",["DHCP","DNS","NAT","ARP"],"Le DHCP attribue l'IP, le masque et la passerelle."],
+["Réseau","Quel service traduit un nom de site en adresse IP ?",["DNS","DHCP","FTP","SMTP"],"Le DNS, c'est l'annuaire d'Internet."],
+["Réseau","Une IP qui commence par 169.254, ça veut dire…",["Le PC n'a pas reçu d'IP du DHCP","La connexion est parfaite","C'est une IP publique","C'est le routeur"],"169.254 est une adresse APIPA : le DHCP n'a pas répondu."],
+["Réseau","À quoi correspond l'adresse 127.0.0.1 ?",["La machine elle-même","Le routeur","Le DNS de Google","Le serveur DHCP"],"127.0.0.1, c'est localhost : la boucle locale."],
+["Réseau","Quelle commande montre le chemin des paquets jusqu'à un site ?",["tracert","ping","arp","hostname"],"tracert affiche chaque routeur traversé."],
+["Réseau","Combien de bits dans une adresse IPv4 ?",["32","64","128","16"],"IPv4 = 32 bits, écrits en 4 nombres."],
+["Réseau","Combien de bits dans une adresse IPv6 ?",["128","64","32","256"],"IPv6 = 128 bits, d'où un nombre d'adresses gigantesque."],
+["Réseau","Le masque /24 correspond à…",["255.255.255.0","255.255.0.0","255.0.0.0","255.255.255.255"],"/24 = 24 bits à 1, donc 255.255.255.0."],
+["Réseau","Quelle couche du modèle OSI gère les adresses IP ?",["Couche 3, Réseau","Couche 2, Liaison","Couche 4, Transport","Couche 7, Application"],"Les adresses IP et le routage sont à la couche 3."],
+["Réseau","Un switch travaille surtout avec…",["Les adresses MAC","Les adresses IP","Les noms DNS","Les mots de passe"],"Un switch classique transmet selon les adresses MAC, couche 2."],
+["Réseau","Quel protocole trouve l'adresse MAC à partir d'une IP ?",["ARP","DNS","DHCP","ICMP"],"ARP fait le lien entre IP et MAC sur le réseau local."],
+["Réseau","La commande ping utilise quel protocole ?",["ICMP","TCP","HTTP","SMTP"],"ping envoie des messages ICMP Echo."],
+["Réseau","Quelle est la grande différence entre TCP et UDP ?",["TCP confirme la livraison","UDP est chiffré","TCP n'a pas de ports","UDP est toujours plus sûr"],"TCP vérifie que tout arrive. UDP est plus léger, sans confirmation."],
+["Réseau","Quel port est traditionnellement utilisé par SMTP ?",["25","110","143","53"],"SMTP, l'envoi de courriels, utilise historiquement le port 25."],
+["Réseau","Que fait le NAT ?",["Traduit des IP privées en IP publique","Chiffre le Wi-Fi","Donne des noms aux PC","Bloque les virus"],"Le NAT permet à tout un réseau de sortir avec une seule IP publique."],
+["Réseau","Laquelle est une adresse IP privée ?",["192.168.1.10","8.8.8.8","1.1.1.1","142.250.1.1"],"Les plages 192.168, 10 et 172.16 à 31 sont privées."],
+["Réseau","Qu'est-ce qu'un VLAN ?",["Un réseau logique séparé sur le même switch","Un câble plus rapide","Un VPN gratuit","Un antivirus"],"Un VLAN sépare les réseaux sans ajouter de matériel."],
+["Réseau","Quelle norme correspond au Wi-Fi 6 ?",["802.11ax","802.11ac","802.11n","802.11g"],"Wi-Fi 6 = 802.11ax. Wi-Fi 5 = 802.11ac."],
+["Réseau","À quoi sert la passerelle par défaut ?",["Sortir du réseau local","Donner des IP","Traduire des noms","Stocker des fichiers"],"Sans passerelle, le PC ne sort pas de son réseau."],
+["Réseau","Quelle commande affiche les connexions réseau actives ?",["netstat","ipconfig","hostname","whoami"],"netstat liste les connexions et les ports ouverts."],
+["Réseau","Quelle commande teste la résolution DNS d'un site ?",["nslookup","arp -a","hostname","getmac"],"nslookup interroge directement le serveur DNS."],
+["Réseau","Combien d'appareils utilisables dans un réseau /24 ?",["254","256","255","128"],"256 adresses, moins le réseau et le broadcast : 254."],
+["Réseau","Quel protocole sécurise une connexion web ?",["TLS","FTP","Telnet","SNMPv1"],"TLS chiffre la connexion. C'est le S de HTTPS."],
+["Réseau","Pourquoi Telnet est-il déconseillé ?",["Tout passe en clair","Il est trop lent","Il est payant","Il ne marche qu'en Wi-Fi"],"Avec Telnet, même le mot de passe circule en clair. On utilise SSH."],
+["Réseau","Que fait un routeur ?",["Relie des réseaux différents","Alimente les PC","Bloque la pub","Fait les sauvegardes"],"Le routeur choisit le chemin entre les réseaux."],
+["Réseau","Quel connecteur pour un câble réseau Ethernet ?",["RJ45","RJ11","VGA","HDMI"],"RJ45 pour l'Ethernet. RJ11, c'est le téléphone."],
+["Cyber","Qu'est-ce que le phishing ?",["Un faux message pour voler des infos","Un virus sur clé USB","Une panne réseau","Un pare-feu"],"Le phishing imite une marque ou un collègue pour te piéger."],
+["Cyber","Meilleure protection contre le vol de mot de passe ?",["La double authentification","Un fond d'écran sombre","Changer de navigateur","Effacer l'historique"],"Avec la MFA, un mot de passe volé ne suffit plus."],
+["Cyber","Une attaque par brute force, c'est…",["Essayer toutes les combinaisons","Couper le courant","Voler un PC","Envoyer un virus par la poste"],"Le brute force teste des milliers de mots de passe. D'où la MFA et le verrouillage."],
+["Cyber","Qu'est-ce qu'un ransomware ?",["Un logiciel qui chiffre tes fichiers contre rançon","Un antivirus","Un VPN","Une mise à jour"],"Le ransomware bloque tes fichiers. Seules les sauvegardes te sauvent vraiment."],
+["Cyber","Quelle défense bloque l'injection SQL ?",["Les requêtes préparées","Un écran plus grand","Le mode sombre","Un câble blindé"],"Avec une requête préparée, l'entrée reste du texte, jamais une commande."],
+["Cyber","Le XSS permet à un attaquant de…",["Injecter du JavaScript dans une page","Couper le Wi-Fi","Formater un disque","Voler une carte SIM"],"Contre le XSS : encoder les sorties et une bonne Content-Security-Policy."],
+["Cyber","Que veut dire MFA ?",["Authentification multifacteur","Mot de passe fort automatique","Mise à jour forcée","Mode fichier avancé"],"MFA : quelque chose que tu sais, que tu as, ou que tu es."],
+["Cyber","Quel en-tête HTTP limite les scripts autorisés sur une page ?",["Content-Security-Policy","Cache-Control","User-Agent","Accept-Language"],"La CSP dit au navigateur quels scripts il a le droit d'exécuter."],
+["Cyber","Qu'est-ce qu'un WAF ?",["Un pare-feu pour applications web","Un câble Wi-Fi","Un antivirus mobile","Un format audio"],"Un WAF reconnaît les attaques web comme SQLi et XSS."],
+["Cyber","Pourquoi bloquer seulement l'IP d'un hacker marche mal ?",["Il change d'IP très facilement","Les IP n'existent pas","C'est illégal","Ça coupe Internet"],"Une IP se change en secondes. Il faut bloquer la méthode."],
+["Cyber","Le principe du moindre privilège, c'est…",["Donner seulement les accès nécessaires","Donner admin à tout le monde","Supprimer tous les comptes","Changer de PC chaque année"],"Moins d'accès, moins de dégâts si un compte est volé."],
+["Cyber","La règle de sauvegarde 3-2-1, c'est…",["3 copies, 2 supports, 1 hors site","3 disques, 2 PC, 1 nuage","3 jours, 2 semaines, 1 mois","3 mots de passe, 2 clés, 1 code"],"3-2-1 : la base pour survivre à une panne ou un ransomware."],
+["Cyber","Quel mot de passe est le plus solide ?",["MonChatMangeDesPizzas!26","P@ssw0rd","12345678","Dave1990"],"La longueur compte plus que tout : une phrase bat un mot."],
+["Cyber","Tu trouves une clé USB sur le parking. Tu fais quoi ?",["Je la remets à l'équipe TI sans la brancher","Je la branche pour voir","Je la garde","Je la branche chez moi"],"Une clé piégée peut infecter un poste dès qu'on la branche."],
+["Cyber","Qu'est-ce que l'ingénierie sociale ?",["Manipuler une personne pour obtenir un accès","Construire un réseau","Programmer en équipe","Réparer un serveur"],"Le maillon le plus attaqué, c'est souvent l'humain."],
+["Cyber","MITRE ATT&CK, c'est…",["Une base des techniques d'attaque connues","Un antivirus","Un langage de code","Un routeur"],"ATT&CK classe les techniques, comme T1110 pour le brute force."],
+["Cyber","Que fait un VPN ?",["Chiffre ta connexion jusqu'à un serveur","Te rend 100 % invisible","Accélère ton PC","Supprime les virus"],"Un VPN chiffre le trajet, mais ne rend pas anonyme à 100 %."],
+["Cyber","Le cadenas dans le navigateur garantit que…",["La connexion est chiffrée","Le site est honnête","Le site est gratuit","Le site est officiel"],"Attention : les sites de phishing ont aussi le cadenas."],
+["Cyber","Qu'est-ce qu'un webshell ?",["Un script caché qui contrôle un serveur","Un navigateur","Un hébergeur","Un antivirus"],"Le webshell, c'est la porte dérobée classique après un piratage de site."],
+["Cyber","À quoi sert un hash, une empreinte de fichier ?",["Vérifier qu'un fichier n'a pas changé","Compresser un fichier","Renommer un PC","Accélérer Internet"],"Un seul octet modifié, et l'empreinte change complètement."],
+["Cyber","Pyramide de la Douleur : le plus dur à changer pour un hacker ?",["Ses méthodes, les TTP","Son adresse IP","Son nom de domaine","L'empreinte d'un fichier"],"Bloque la méthode, et il doit tout recommencer."],
+["Cyber","Ton site est piraté. Premier réflexe ?",["Confiner sans effacer les preuves","Tout supprimer","Le publier sur les réseaux","Attendre"],"On isole d'abord, et on garde les journaux pour comprendre."],
+["Cyber","Pourquoi garder les journaux après un piratage ?",["Comprendre comment il est entré","Gagner de l'espace","Accélérer le site","Pour rien"],"Les logs racontent l'attaque : heure, compte, méthode."],
+["Cyber","Une mise à jour de sécurité sert à…",["Corriger des failles connues","Changer les couleurs","Ralentir le PC","Ajouter des pubs"],"Une faille publiée est vite exploitée. On met à jour vite."],
+["Cyber","Qu'est-ce qu'un SOC ?",["Une équipe qui surveille la sécurité en continu","Un câble réseau","Un système d'exploitation","Une marque de PC"],"Le SOC surveille les alertes, souvent 24 heures sur 24."],
+["Cyber","Qu'est-ce qu'un faux positif ?",["Une alerte pour quelque chose de normal","Un virus très dangereux","Un mot de passe fort","Une IP publique"],"Trop de faux positifs, et les équipes ratent les vraies alertes."],
+["Cyber","BitLocker protège surtout…",["Les données si le PC est volé","Contre le phishing","Contre la pub","Le Wi-Fi"],"BitLocker chiffre le disque : sans la clé, impossible de lire."],
+["Cyber","À quoi sert Fail2ban ?",["Bannir les IP après trop d'échecs","Faire des sauvegardes","Accélérer le serveur","Envoyer des mails"],"Fail2ban lit les logs et bloque les tentatives répétées."],
+["Cyber","Qu'est-ce qu'une attaque DDoS ?",["Saturer un service avec énormément de trafic","Voler un mot de passe","Lire tes mails","Casser un écran"],"Le but du DDoS : rendre le service inaccessible."],
+["Cyber","Le code par SMS est-il la MFA la plus sûre ?",["Non, une appli ou une clé physique est plus sûre","Oui, toujours","La MFA n'existe pas","Seulement la nuit"],"Le SMS peut être détourné. Une appli ou une clé FIDO2 est plus solide."],
+["Microsoft 365","Dans Active Directory, comment débloquer un compte verrouillé ?",["Propriétés du compte, onglet Compte, Déverrouiller","Supprimer le compte","Redémarrer le contrôleur","Changer le PC"],"Une case à cocher suffit. Vérifie ensuite d'où viennent les échecs."],
+["Microsoft 365","Microsoft Entra ID s'appelait avant…",["Azure Active Directory","Exchange","Intune","SharePoint"],"Azure AD a été renommé Microsoft Entra ID."],
+["Microsoft 365","Quel outil Microsoft gère les appareils à distance ?",["Intune","Teams","Word","OneNote"],"Intune déploie applis et règles sur les postes et téléphones."],
+["Microsoft 365","Que veut dire SSO ?",["Authentification unique","Serveur sans OS","Sauvegarde sécurisée","Session sans ordinateur"],"Avec le SSO, une seule connexion ouvre toutes les applis."],
+["Support TI","Qu'est-ce qu'une GPO ?",["Une stratégie de groupe appliquée aux postes","Un câble","Un antivirus","Un compte admin"],"Les GPO configurent des centaines de postes d'un coup."],
+["Support TI","Outlook ne se synchronise plus. Premier réflexe ?",["Vérifier la connexion et redémarrer Outlook","Réinstaller Windows","Changer d'écran","Supprimer le compte"],"Simple d'abord : connexion, redémarrage, puis le profil."],
+["Support TI","Qu'est-ce qu'un ticket P1 ?",["La priorité la plus haute","Le premier ticket du jour","Un ticket fermé","Un ticket de test"],"P1 : service critique en panne, on traite tout de suite."],
+["Support TI","Qu'est-ce qu'un SLA ?",["Un engagement de délai de service","Un logiciel","Un câble","Un serveur"],"Le SLA fixe en combien de temps on répond et on règle."],
+["Support TI","ServiceNow est surtout utilisé pour…",["Gérer les tickets et demandes TI","Monter des vidéos","Héberger des sites","Jouer en ligne"],"ServiceNow est un outil de gestion des services TI."],
+["Matériel","Que veut dire RAM ?",["Mémoire vive","Mémoire morte","Disque dur","Carte réseau"],"La RAM garde ce qui tourne en ce moment, et se vide à l'arrêt."],
+["Matériel","Pourquoi un SSD est plus rapide qu'un disque dur ?",["Il n'a pas de pièces mécaniques","Il est plus grand","Il est plus vieux","Il chauffe plus"],"Pas de plateau qui tourne : accès quasi instantané."],
+["Matériel","À quoi sert le BIOS ou l'UEFI ?",["Démarrer le matériel avant l'OS","Naviguer sur Internet","Faire des sauvegardes","Gérer les mails"],"Il teste le matériel puis lance le système."],
+["Matériel","Écran noir au démarrage, mais le PC tourne. On vérifie d'abord…",["Le câble et la source de l'écran","La souris","Le Wi-Fi","L'imprimante"],"Souvent, c'est juste le câble ou la mauvaise entrée HDMI."],
+["Matériel","Un RAID 1, c'est…",["Deux disques en miroir","Un seul disque","Un câble réseau","Un antivirus"],"RAID 1 copie tout sur deux disques. Ça ne remplace pas une sauvegarde !"],
+["Matériel","Que veut dire PoE ?",["Alimentation par câble Ethernet","Port optique externe","Protection de l'ordinateur","Coupure d'urgence"],"Le PoE alimente caméras et bornes Wi-Fi par le câble réseau."],
+["Matériel","À quoi sert un onduleur, un UPS ?",["Garder le courant pendant une coupure","Refroidir le serveur","Accélérer Internet","Imprimer"],"L'onduleur laisse le temps d'éteindre proprement."],
+["Matériel","Quelle touche ouvre souvent le BIOS au démarrage ?",["Suppr ou F2","Échap ou Tab","Ctrl + C","Espace"],"Selon la marque, c'est souvent Suppr, F2, F10 ou F12."],
+["Matériel","Que se passe-t-il pour la RAM quand le PC s'éteint ?",["Son contenu est effacé","Elle se répare","Elle double","Rien du tout"],"C'est pour ça qu'on enregistre son travail !"],
+["Support TI","Le PC affiche « Pas d'Internet » mais le Wi-Fi est connecté. Tu testes quoi ?",["ping vers la passerelle puis vers 8.8.8.8","Le volume","La luminosité","Le clavier"],"On remonte étape par étape : réseau local, puis Internet, puis DNS."],
+["Support TI","Internet marche mais un seul site ne s'ouvre pas. Suspect n°1 ?",["Le DNS ou le cache du navigateur","La carte mère","L'alimentation","La souris"],"Vider le cache, ipconfig /flushdns, puis nslookup."],
+["Support TI","Un utilisateur a un nouveau téléphone et plus de code MFA. Solution ?",["L'admin exige un nouvel enregistrement MFA","Désactiver la MFA pour toujours","Créer un nouveau compte","Attendre une semaine"],"On réinitialise les méthodes MFA, puis l'utilisateur refait la configuration."],
+["Windows","Quel raccourci affiche le bureau d'un coup ?",["Win + D","Win + L","Alt + Tab","Ctrl + D"],"Win + D cache toutes les fenêtres d'un coup."],
+["Windows","Quel raccourci ouvre l'Explorateur de fichiers ?",["Win + E","Win + R","Ctrl + E","Alt + E"],"Win + E ouvre l'Explorateur directement."],
+["Windows","Quel raccourci ouvre les Paramètres de Windows ?",["Win + I","Win + S","Win + P","Ctrl + P"],"Win + I ouvre les Paramètres."],
+["Windows","Quel raccourci change l'affichage vers un 2e écran ?",["Win + P","Win + D","Win + Tab","Alt + P"],"Win + P : dupliquer, étendre ou deuxième écran seulement."],
+["Windows","Quelle commande liste les processus en cours ?",["tasklist","netstat","dir","whoami"],"tasklist affiche les processus, comme le Gestionnaire des tâches."],
+["Windows","Quelle commande arrête un processus bloqué ?",["taskkill","tasklist","shutdown","kill -9"],"taskkill /im nom.exe /f force la fermeture."],
+["Windows","Quel outil répare l'image de Windows avant sfc ?",["DISM","chkdsk","diskpart","regedit"],"DISM /Online /Cleanup-Image /RestoreHealth répare l'image système."],
+["Windows","Quel outil gère les partitions des disques ?",["diskmgmt.msc","devmgmt.msc","services.msc","taskmgr"],"La Gestion des disques crée et formate les partitions."],
+["Windows","Où voir les programmes qui démarrent avec Windows ?",["Gestionnaire des tâches, onglet Démarrage","Panneau de config, Son","Paramètres, Thèmes","Explorateur, Images"],"Désactiver les programmes inutiles au démarrage accélère le PC."],
+["Windows","Quel outil ouvre le Registre de Windows ?",["regedit","msconfig","cmd","winver"],"regedit modifie le Registre. À manipuler avec prudence !"],
+["Windows","Quelle commande affiche la version exacte de Windows ?",["winver","hostname","whoami","ver -all"],"winver ouvre une fenêtre avec la version et le build."],
+["Windows","Le mode sans échec démarre Windows…",["Avec le minimum de pilotes","Sans écran","Sans clavier","Avec tous les programmes"],"Parfait pour dépanner un pilote ou un logiciel qui bloque."],
+["Windows","Quelle commande réinitialise la pile réseau Winsock ?",["netsh winsock reset","ipconfig /all","ping -t","net use"],"netsh winsock reset répare des connexions réseau corrompues. Redémarrage requis."],
+["Windows","Quelle commande mappe un lecteur réseau ?",["net use","net user","net view","netstat"],"net use Z: \\\\serveur\\partage connecte un lecteur réseau."],
+["Windows","Quelle commande ajoute ou modifie un compte local ?",["net user","net use","whoami","gpresult"],"net user gère les comptes locaux en ligne de commande."],
+["Windows","Quelle commande affiche l'adresse MAC des cartes réseau ?",["getmac","hostname","ping","nslookup"],"getmac liste les adresses physiques. ipconfig /all aussi."],
+["Windows","Quel fichier local peut forcer un nom de site vers une IP ?",["Le fichier hosts","Le fichier boot.ini","Le fichier pagefile","Le fichier desktop.ini"],"Le fichier hosts passe avant le DNS. Les malwares l'aiment aussi."],
+["Windows","Quel outil Windows affiche la santé et l'utilisation du disque, de la RAM et du CPU ?",["Le Moniteur de ressources","Paint","Le Bloc-notes","La Calculatrice"],"resmon montre qui utilise le disque, la RAM et le réseau."],
+["Windows","Quelle commande planifie un redémarrage dans 1 heure ?",["shutdown /r /t 3600","shutdown /s /t 0","restart 1h","reboot 60"],"/t compte en secondes : 3600 = 1 heure."],
+["Windows","Le dossier Temp peut être vidé pour…",["Libérer de l'espace disque","Accélérer Internet","Changer le fond d'écran","Mettre à jour Windows"],"Win + R, %temp%, puis supprimer : vieux fichiers temporaires."],
+["Réseau","Quel port utilise FTP ?",["21","22","23","25"],"FTP utilise le port 21. Il circule en clair : préfère SFTP."],
+["Réseau","Quel port utilise HTTP ?",["80","443","8443","21"],"HTTP sans chiffrement utilise le port 80."],
+["Réseau","Quel port utilise le DHCP côté serveur ?",["67","53","68","69"],"Serveur DHCP sur 67, client sur 68, en UDP."],
+["Réseau","Quel port utilise IMAP sécurisé ?",["993","143","110","25"],"IMAP chiffré : 993. IMAP classique : 143."],
+["Réseau","Quel port utilise SMB pour le partage de fichiers Windows ?",["445","139","3389","8080"],"SMB moderne utilise le port 445. Il ne doit jamais être ouvert sur Internet."],
+["Réseau","Quel port utilise LDAP ?",["389","636","443","53"],"LDAP : 389. LDAP sécurisé, LDAPS : 636."],
+["Réseau","Combien d'octets dans une adresse IPv4 ?",["4","6","8","16"],"4 octets de 8 bits = 32 bits."],
+["Réseau","Combien d'hexadécimaux dans une adresse MAC ?",["12","6","8","16"],"6 octets, donc 12 caractères hexadécimaux."],
+["Réseau","Le masque 255.255.0.0 correspond à…",["/16","/8","/24","/32"],"16 bits à 1 = /16."],
+["Réseau","Combien d'adresses utilisables dans un /30 ?",["2","4","6","8"],"4 adresses, moins réseau et broadcast : 2. Parfait pour un lien point à point."],
+["Réseau","Combien d'adresses utilisables dans un /26 ?",["62","64","30","126"],"64 adresses moins 2 = 62."],
+["Réseau","Quelle plage est privée ?",["10.0.0.0/8","8.0.0.0/8","100.0.0.0/8","200.0.0.0/8"],"10.0.0.0/8 fait partie des plages privées RFC 1918."],
+["Réseau","Quelle adresse est un broadcast dans 192.168.1.0/24 ?",["192.168.1.255","192.168.1.0","192.168.1.1","192.168.1.254"],"La dernière adresse du réseau sert au broadcast."],
+["Réseau","Le protocole qui évite les boucles entre switchs ?",["STP","OSPF","DHCP","NAT"],"Spanning Tree bloque les liens redondants pour éviter les boucles."],
+["Réseau","OSPF est un protocole…",["De routage dynamique","De partage de fichiers","De messagerie","De chiffrement"],"OSPF calcule les meilleures routes entre routeurs."],
+["Réseau","À quoi sert le trunk sur un switch ?",["Transporter plusieurs VLAN sur un seul lien","Alimenter un téléphone","Bloquer un port","Faire du Wi-Fi"],"Un trunk 802.1Q étiquette les VLAN sur un même câble."],
+["Réseau","Quelle norme étiquette les VLAN ?",["802.1Q","802.11ac","802.3af","802.1X"],"802.1Q ajoute l'étiquette de VLAN dans la trame."],
+["Réseau","Quelle norme authentifie un appareil avant d'accéder au réseau filaire ou Wi-Fi ?",["802.1X","802.1Q","802.3","802.11g"],"802.1X vérifie l'identité avant de donner l'accès au réseau."],
+["Réseau","Quel protocole synchronise l'heure des machines ?",["NTP","SNMP","SMTP","SSH"],"NTP, port 123 : une heure juste est vitale pour l'authentification et les logs."],
+["Réseau","SNMP sert à…",["Surveiller les équipements réseau","Envoyer des mails","Chiffrer le Wi-Fi","Attribuer des IP"],"SNMP remonte l'état des switchs, routeurs et imprimantes."],
+["Réseau","Quelle est la sécurité Wi-Fi la plus récente ?",["WPA3","WEP","WPA","WPA2-TKIP"],"WPA3 est le standard actuel. WEP est cassable en minutes."],
+["Réseau","Un câble Cat6 supporte en général…",["Jusqu'à 10 Gbit/s sur courte distance","Seulement 10 Mbit/s","Le courant 220 V","La fibre optique"],"Cat6 : 10 Gbit/s jusqu'à environ 55 mètres, 1 Gbit/s jusqu'à 100 m."],
+["Réseau","Longueur max d'un câble Ethernet cuivre standard ?",["100 mètres","10 mètres","500 mètres","1 kilomètre"],"Au-delà de 100 m, il faut un switch ou de la fibre."],
+["Réseau","Un DNS de type A pointe vers…",["Une adresse IPv4","Une adresse IPv6","Un serveur de mail","Un autre nom"],"A = IPv4, AAAA = IPv6, MX = mail, CNAME = alias."],
+["Réseau","Quel enregistrement DNS indique le serveur de mail ?",["MX","A","TXT","PTR"],"MX dit où livrer les courriels du domaine."],
+["Réseau","Quel enregistrement DNS fait un alias vers un autre nom ?",["CNAME","MX","A","SOA"],"CNAME : www.site.com peut pointer vers site.com."],
+["Réseau","Qu'est-ce que la latence ?",["Le temps de réponse d'un aller-retour","La vitesse de téléchargement","La taille d'un fichier","Le nombre d'appareils"],"Le ping mesure la latence, en millisecondes."],
+["Réseau","Un ping qui affiche « Délai d'attente dépassé » veut dire…",["Aucune réponse n'est revenue","Tout va bien","Le DNS est bon","Le câble est neuf"],"Pas de réponse : machine éteinte, filtrée ou chemin coupé."],
+["Réseau","Quel outil capture et analyse les paquets réseau ?",["Wireshark","Excel","Paint","Notepad"],"Wireshark montre chaque paquet, couche par couche."],
+["Réseau","Qu'est-ce qu'une DMZ ?",["Une zone réseau isolée pour les serveurs exposés","Un antivirus","Un câble","Un mot de passe"],"La DMZ sépare les serveurs publics du réseau interne."],
+["Cyber","Qu'est-ce que le smishing ?",["Du phishing par SMS","Un virus Wi-Fi","Un pare-feu","Une sauvegarde"],"Smishing = SMS piégé, souvent un faux colis ou une fausse banque."],
+["Cyber","Qu'est-ce que le vishing ?",["Du phishing par appel téléphonique","Un virus vidéo","Une faille Wi-Fi","Un antivirus"],"Le faux support technique au téléphone, c'est du vishing."],
+["Cyber","Le credential stuffing, c'est…",["Réutiliser des mots de passe volés sur d'autres sites","Remplir un formulaire","Créer un compte","Changer de mot de passe"],"D'où la règle : un mot de passe unique par site."],
+["Cyber","À quoi sert un gestionnaire de mots de passe ?",["Créer et retenir des mots de passe uniques","Pirater des comptes","Accélérer Internet","Bloquer la pub"],"Un seul mot de passe maître, et des mots de passe uniques partout."],
+["Cyber","Une clé FIDO2 ou passkey protège surtout contre…",["Le phishing","Les pannes de courant","Les écrans noirs","Les virus USB"],"La clé vérifie le vrai site : un faux site ne peut pas l'utiliser."],
+["Cyber","Qu'est-ce qu'un zero-day ?",["Une faille sans correctif disponible","Un virus du lundi","Une mise à jour","Un antivirus gratuit"],"Zero-day : l'éditeur a eu zéro jour pour corriger."],
+["Cyber","Qu'est-ce qu'un CVE ?",["Un identifiant public de vulnérabilité","Un virus","Un câble","Un pare-feu"],"Chaque faille connue reçoit un numéro CVE."],
+["Cyber","Le score CVSS indique…",["La gravité d'une vulnérabilité","La vitesse du réseau","La taille d'un fichier","Le prix d'un logiciel"],"CVSS va de 0 à 10. Au-dessus de 9 : critique."],
+["Cyber","Qu'est-ce qu'un EDR ?",["Une protection qui détecte et réagit sur les postes","Un câble réseau","Un éditeur de texte","Un routeur"],"L'EDR surveille le comportement des postes, pas seulement les signatures."],
+["Cyber","Qu'est-ce qu'un SIEM ?",["Un outil qui centralise et corrèle les logs","Un antivirus","Un switch","Une imprimante"],"Le SIEM regroupe les journaux et lève des alertes."],
+["Cyber","Qu'est-ce qu'un honeypot ?",["Un faux système pour piéger les attaquants","Un pot de miel","Un antivirus","Une sauvegarde"],"Le honeypot attire l'attaquant et révèle ses méthodes."],
+["Cyber","Que veut dire Zero Trust ?",["Ne jamais faire confiance, toujours vérifier","Aucun mot de passe","Pas de pare-feu","Faire confiance au réseau interne"],"Chaque accès est vérifié, même depuis l'intérieur."],
+["Cyber","Un pentest, c'est…",["Un test d'intrusion autorisé","Un piratage illégal","Un antivirus","Une sauvegarde"],"Un pentest se fait avec autorisation écrite, pour trouver les failles."],
+["Cyber","Qu'est-ce que la segmentation réseau ?",["Séparer le réseau en zones","Couper Internet","Changer les câbles","Ajouter du Wi-Fi"],"Segmenter limite la propagation d'une attaque."],
+["Cyber","Le chiffrement de bout en bout signifie…",["Seuls l'expéditeur et le destinataire peuvent lire","Le serveur lit tout","Pas de mot de passe","Tout est public"],"Même le service au milieu ne peut pas lire le contenu."],
+["Cyber","Hachage ou chiffrement : lequel est réversible ?",["Le chiffrement","Le hachage","Les deux","Aucun"],"On déchiffre avec la clé. Un hash ne se renverse pas."],
+["Cyber","Pourquoi « saler » un mot de passe haché ?",["Pour que deux mots de passe identiques donnent des hash différents","Pour le rendre plus court","Pour l'afficher","Pour l'envoyer par mail"],"Le sel casse les tables de hash précalculées."],
+["Cyber","Quel algorithme est conseillé pour stocker des mots de passe ?",["bcrypt ou Argon2","MD5","SHA-1 seul","Base64"],"bcrypt et Argon2 sont lents exprès, ce qui freine le brute force."],
+["Cyber","Base64, c'est…",["Un encodage, pas un chiffrement","Un chiffrement très solide","Un antivirus","Un protocole réseau"],"Base64 se décode en une seconde. Ce n'est pas de la sécurité."],
+["Cyber","Qu'est-ce qu'un malware de type cheval de Troie ?",["Un logiciel piégé qui se fait passer pour légitime","Un câble défectueux","Un pare-feu","Une mise à jour"],"Le cheval de Troie entre parce qu'on l'installe soi-même."],
+["Cyber","Qu'est-ce qu'un keylogger ?",["Un espion qui enregistre les touches tapées","Un clavier sans fil","Un gestionnaire de mots de passe","Un raccourci"],"Le keylogger vole ce que tu tapes, mots de passe compris."],
+["Cyber","Qu'est-ce qu'un botnet ?",["Un réseau de machines infectées contrôlées à distance","Un robot de cuisine","Un antivirus","Un réseau Wi-Fi"],"Les botnets servent aux DDoS et au brute force à grande échelle."],
+["Cyber","Que signifie l'attaque « man-in-the-middle » ?",["Intercepter une communication entre deux parties","Voler un PC","Couper le courant","Casser un écran"],"Sur un Wi-Fi public non sûr, le risque est réel. HTTPS protège."],
+["Cyber","Le Wi-Fi public, bonne pratique ?",["Éviter les comptes sensibles ou utiliser un VPN","Tout faire dessus","Partager son mot de passe","Désactiver l'antivirus"],"Sur un réseau inconnu, on reste prudent."],
+["Cyber","Qu'est-ce que la journalisation ?",["Enregistrer les événements pour les analyser","Écrire un journal intime","Supprimer les logs","Faire une sauvegarde"],"Sans logs, impossible de reconstruire une attaque."],
+["Cyber","Le principe de défense en profondeur, c'est…",["Plusieurs couches de protection","Un seul pare-feu très cher","Aucune sauvegarde","Un mot de passe long"],"Si une couche tombe, la suivante tient."],
+["Cyber","Que faire d'un courriel suspect au travail ?",["Le signaler à l'équipe sécurité sans cliquer","Cliquer pour vérifier","Le transférer à tout le monde","Répondre à l'expéditeur"],"Signaler aide à protéger tous les collègues."],
+["Cyber","Un lien raccourci suspect, comment vérifier ?",["Survoler ou utiliser un outil d'aperçu sans cliquer","Cliquer vite","Le partager","L'ignorer pour toujours"],"On regarde la vraie destination avant de cliquer."],
+["Cyber","Qu'est-ce que le RGPD ou la Loi 25 encadrent ?",["La protection des données personnelles","Le prix des PC","Les câbles réseau","Les jeux vidéo"],"Fuite de données personnelles : il peut y avoir obligation de déclarer."],
+["Cyber","Qu'est-ce qu'un plan de réponse à incident ?",["Les étapes prévues quand une attaque arrive","Un plan de bureau","Un antivirus","Un contrat de travail"],"Préparer avant, pour ne pas improviser pendant."],
+["Microsoft 365","Où réinitialiser la MFA d'un utilisateur Microsoft 365 ?",["Dans le centre d'administration Entra","Dans Paint","Dans le BIOS","Dans Excel"],"On exige un nouvel enregistrement des méthodes d'authentification."],
+["Microsoft 365","Quel outil Microsoft sert à la messagerie d'entreprise ?",["Exchange Online","Intune","Power BI","Visio"],"Exchange gère les boîtes mail, calendriers et contacts."],
+["Microsoft 365","Où sont stockés les fichiers personnels Microsoft 365 ?",["OneDrive","Teams Rooms","Exchange","Defender"],"OneDrive pour le perso, SharePoint pour les équipes."],
+["Microsoft 365","Où sont stockés les fichiers d'une équipe Teams ?",["SharePoint","OneDrive personnel","Exchange","Le bureau du PC"],"Chaque équipe Teams a un site SharePoint derrière."],
+["Microsoft 365","L'accès conditionnel Entra permet…",["D'exiger MFA ou bloquer selon le contexte","De changer le fond d'écran","D'imprimer en couleur","De réparer Windows"],"Exemple : bloquer les connexions depuis un pays inattendu."],
+["Microsoft 365","Microsoft Defender for Endpoint, c'est…",["Une protection EDR pour les postes","Un traitement de texte","Un VPN","Un navigateur"],"Il détecte et isole les postes compromis."],
+["Microsoft 365","Un utilisateur ne reçoit plus de mails. On vérifie d'abord…",["La boîte pleine, les règles et le courrier indésirable","La souris","L'écran","Le BIOS"],"Une règle de transfert cachée peut aussi trahir un compte piraté."],
+["Microsoft 365","Pourquoi surveiller les règles de transfert de mails ?",["Un pirate peut rediriger les mails en secret","Pour gagner de l'espace","Pour accélérer Outlook","Pour changer la langue"],"Une règle de transfert inconnue est un signe classique de compromission."],
+["Support TI","Qu'est-ce qu'un ticket P3 ?",["Une priorité basse ou normale","Une panne totale","Un ticket fermé","Un ticket de test"],"P1 critique, P2 élevé, P3 normal, P4 bas, selon les entreprises."],
+["Support TI","Le support de niveau 1, c'est…",["Le premier contact qui règle les demandes courantes","Les experts réseau","Les développeurs","La direction"],"Le N1 règle et escalade vers N2 ou N3 si besoin."],
+["Support TI","Escalader un ticket veut dire…",["Le transférer à un niveau plus expert","Le fermer","Le supprimer","L'ignorer"],"On escalade avec un bon résumé de ce qui a été essayé."],
+["Support TI","Une base de connaissances sert à…",["Documenter les solutions déjà trouvées","Stocker des films","Faire des sauvegardes","Bloquer les virus"],"Bien documenter fait gagner des heures à toute l'équipe."],
+["Support TI","Avant de prendre la main à distance, il faut…",["L'accord de l'utilisateur","Éteindre son PC","Changer son mot de passe","Rien du tout"],"On demande toujours la permission avant une prise en main."],
+["Support TI","Un utilisateur appelle pour un mot de passe. Première étape ?",["Vérifier son identité","Donner le mot de passe","Désactiver la MFA","Créer un compte"],"Le faux employé au téléphone est une attaque classique."],
+["Support TI","Qu'est-ce qu'ITIL ?",["Un référentiel de bonnes pratiques de gestion des services TI","Un antivirus","Un langage","Un câble"],"Incident, demande, problème, changement : c'est ITIL."],
+["Support TI","Incident ou problème selon ITIL ?",["Le problème est la cause racine d'incidents","C'est pareil","L'incident est plus grave","Le problème est un virus"],"On règle l'incident vite, puis on cherche la cause du problème."],
+["Matériel","Que veut dire CPU ?",["Le processeur","La mémoire","La carte graphique","L'alimentation"],"Le CPU exécute les instructions. C'est le cerveau du PC."],
+["Matériel","Que veut dire GPU ?",["Le processeur graphique","La batterie","Le disque","La carte mère"],"Le GPU calcule l'affichage, et beaucoup d'IA aujourd'hui."],
+["Matériel","La pâte thermique sert à…",["Transférer la chaleur du processeur au refroidisseur","Coller la carte mère","Isoler les câbles","Nettoyer l'écran"],"Une pâte sèche peut faire surchauffer le CPU."],
+["Matériel","Un PC qui s'éteint seul en plein travail, cause fréquente ?",["La surchauffe","Le fond d'écran","Le clavier","La souris"],"Poussière et ventilateurs bouchés : un nettoyage règle souvent ça."],
+["Matériel","NVMe désigne…",["Un SSD ultra rapide sur le bus PCIe","Un vieux disque dur","Une carte réseau","Une clé USB"],"Le NVMe est bien plus rapide que le SSD en SATA."],
+["Matériel","Un RAID 0, c'est…",["Plus rapide mais aucune tolérance de panne","Deux disques en miroir","Une sauvegarde","Un antivirus"],"Un seul disque meurt, et tout est perdu."],
+["Matériel","Le TPM sert à…",["Stocker des clés de sécurité dans une puce","Refroidir le PC","Afficher l'image","Brancher une souris"],"BitLocker et Windows 11 s'appuient sur le TPM."]
+];
+
+{
+const $=id=>document.getElementById(id), L='ABCD';
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+fit();addEventListener('resize',fit);
+let order=[],pos=0,count=0,paused=false,dur=20,voiceOn=true,frVoice=null,timerId=null,skip=null;
+
+const TIPS=["💡 <b>Win + L</b> verrouille ton poste en 1 seconde","💡 Un ping qui répond, mais pas de site ? Pense au <b>DNS</b>","💡 La règle <b>3-2-1</b> : 3 copies, 2 supports, 1 hors site","💡 <b>Ctrl + Maj + Échap</b> ouvre le Gestionnaire des tâches","💡 Une IP en <b>169.254</b> = le DHCP n'a pas répondu","💡 La <b>MFA</b> bloque la grande majorité des vols de comptes","💡 <b>systeminfo</b> montre depuis quand le PC n'a pas redémarré","💡 Le cadenas HTTPS ne prouve pas qu'un site est honnête","💡 <b>gpupdate /force</b> applique les GPO tout de suite","💡 Une clé USB trouvée ? On ne la branche jamais","🔔 Abonne-toi à <b>BACKBONE 0</b> · on décode la tech en 60 secondes","🔔 Abonne-toi à <b>@backbone_000</b> sur TikTok"];
+let ti=0,tt0=performance.now();function showTip(){const isSub=/Abonne/.test(TIPS[ti]);$('tlab').textContent=isSub?'🔔 BACKBONE 0':'💡 LE SAVAIS-TU ?';$('tk').innerHTML=TIPS[ti].replace(/^💡 |^🔔 /,'');$('band').animate([{transform:'translateY(40px) scale(.96)',opacity:0},{transform:'translateY(-6px) scale(1.02)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.2,.9,.3,1.2)'});ti=(ti+1)%TIPS.length;tt0=performance.now()}showTip();
+let tkx=0;
+const RK=document.createElement('canvas');RK.width=1080;RK.height=1920;const LEDS=[];
+(function(){const g=RK.getContext('2d');const VX=540,VY=860,F=760;const P3=(X,Y,Z)=>[VX+X*F/Z,VY-Y*F/Z];
+ g.fillStyle='#03060d';g.fillRect(0,0,1080,1920);
+ // ceiling light strips + floor
+ const cg=g.createLinearGradient(0,0,0,VY);cg.addColorStop(0,'#0a1426');cg.addColorStop(1,'#04070e');g.fillStyle=cg;g.fillRect(0,0,1080,VY);
+ const fg=g.createLinearGradient(0,VY,0,1920);fg.addColorStop(0,'#05080f');fg.addColorStop(1,'#0a1222');g.fillStyle=fg;g.fillRect(0,VY,1080,1920-VY);
+ for(let z=1.3;z<16;z+=1.4){const a=P3(-.35,1.75,z),b=P3(.35,1.75,z+.7);g.fillStyle=`rgba(170,215,255,${.55/z+.05})`;g.fillRect(a[0],b[1],b[0]-a[0],Math.max(2,(a[1]-b[1])*.35+3))}
+ const sides=[-1.55,1.55];
+ sides.forEach(X=>{for(let z=1.05;z<18;z+=.72){const z2=z+.66;const top=1.55,bot=-1.25;
+  const p1=P3(X,top,z),p2=P3(X,top,z2),p3=P3(X,bot,z2),p4=P3(X,bot,z);
+  g.beginPath();g.moveTo(...p1);g.lineTo(...p2);g.lineTo(...p3);g.lineTo(...p4);g.closePath();
+  const sh=Math.min(1,1.4/z);const gr=g.createLinearGradient(p1[0],0,p2[0],0);gr.addColorStop(0,`rgba(40,58,92,${sh})`);gr.addColorStop(1,`rgba(16,26,46,${sh})`);g.fillStyle=gr;g.fill();
+  g.strokeStyle=`rgba(80,120,170,${.25*sh})`;g.lineWidth=Math.max(1,3/z);g.stroke();
+  for(let y=bot+.12;y<top-.05;y+=.16){const a=P3(X,y,z+.03),b=P3(X,y,z2-.03);g.strokeStyle=`rgba(0,0,0,${.5*sh})`;g.lineWidth=Math.max(1,2.2/z);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
+   for(let k=0;k<3;k++){const zz=z+.1+k*.09+((y*7+z*3)%1)*.18;const q=P3(X,y+.06,zz);LEDS.push({x:q[0],y:q[1],r:Math.max(1.8,10/zz),z:zz,c:((y*13+z*7+k)%5)<1.2?2:((y*5+z+k)%3<1?1:0),s:.5+((y*31+z*17+k*7)%1)*3,o:(y*91+z*53+k*11)%6.28})}}}});
+})();
+function bg(T){const c=$('bg').getContext('2d');c.drawImage(RK,0,0);
+ LEDS.forEach(l=>{const on=Math.sin(T*l.s*2+l.o)>-.2?1:.15;const flick=(Math.sin(T*l.s*9+l.o*3)>.6)?.4:1;const a=Math.min(1,2.2/l.z+.3)*on*flick;
+  const col=l.c===2?'61,220,132':l.c===1?'255,190,80':'62,200,255';
+  c.fillStyle=`rgba(${col},${a})`;c.beginPath();c.arc(l.x,l.y,l.r,0,7);c.fill();
+  c.fillStyle=`rgba(${col},${a*.2})`;c.beginPath();c.arc(l.x,l.y,l.r*4.5,0,7);c.fill();
+  const ry=1720-(l.y-860)*.55;if(l.y<860+10&&ry>900){c.fillStyle=`rgba(${col},${a*.08})`;c.beginPath();c.arc(l.x,ry+(l.y<860?(860-l.y)*1.1:0),l.r*1.5,0,7);c.fill()}});
+ if(false){for(let i=0;i<90;i++){const x=(i*397)%1080,y0=(i*733)%1500,sp=.3+((i*13)%10)/15;c.fillStyle=`rgba(255,255,255,${.35+.3*Math.abs(Math.sin(T*sp+i))})`;c.beginPath();c.arc(x+Math.sin(T*.8+i)*14,(y0+T*70*sp)%1500,1.5+(i%3),0,7);c.fill()}}
+ $('bg').style.transform=`scale(${1.08+.04*Math.sin(T*.06)}) translateY(${Math.sin(T*.25)*8}px)`}
+
+const fxc=$('fx').getContext('2d');let parts=[];
+function frame(t){const T=t/1000;try{bg(T)}catch(e){}
+ if(!paused){const e=(t-tt0)/8000;$('tprog').style.width=Math.min(100,e*100)+'%';if(e>=1)showTip()}else tt0+=16
+ fxc.clearRect(0,0,1080,1920);parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.l-=1/60;p.r+=p.spin;fxc.save();fxc.globalAlpha=Math.max(0,Math.min(1,p.l*1.5));fxc.translate(p.x,p.y);fxc.rotate(p.r);fxc.fillStyle=p.c;fxc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fxc.restore()});
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.netBurst=(x,y)=>{const C=['#3ddc84','#3ee0ff','#ffc94d','#ffffff'];for(let i=0;i<140;i++){const a=Math.random()*Math.PI*2,v=6+Math.random()*16;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-8,l:1.2+Math.random()*.8,c:C[i%4],s:10+Math.random()*16,r:Math.random()*6,spin:(Math.random()-.5)*.4})}
+ const f=$('flash');f.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:1100,easing:'ease-out'})};
+window.introCard=n=>{$('inN').textContent=n;$('intro').animate([{opacity:0,transform:'scale(1.6)',filter:'blur(12px)'},{opacity:1,transform:'scale(1)',filter:'blur(0)',offset:.3},{opacity:1,transform:'scale(.95)',offset:.75},{opacity:0,transform:'scale(.7)',filter:'blur(8px)'}],{duration:1500,easing:'cubic-bezier(.2,.8,.2,1)'});tone(220,.5,'sawtooth',.05);tone(440,.4,'triangle',.08,.15)};
+
+let AC=null;
+function tone(f,d,type,vol,when){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sTick=()=>tone(880,.08,'square',.06),sWin=()=>{tone(660,.18,'sine',.18);tone(880,.18,'sine',.18,.12);tone(1320,.35,'sine',.16,.24)},sNew=()=>{tone(440,.12,'triangle',.12);tone(660,.16,'triangle',.12,.1)};
+const LIVE=location.hash==='#live';
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const score=v=>(/natural|online|neural/i.test(v.name)?100:0)+(/premium/i.test(v.name)?90:0)+(/enhanced|amélioré/i.test(v.name)?80:0)+(/google/i.test(v.name)?40:0)+(/fr[-_]CA/i.test(v.lang)?5:0);
+let VOICES=[];
+function pickVoice(){try{VOICES=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>score(b)-score(a));const sel=$('voice');const keep=sel.value;sel.innerHTML='<option value="-1">Coupée</option>'+VOICES.map((v,i)=>`<option value="${i}">${v.name.replace(/[<>&"]/g,'')} (${v.lang})</option>`).join('');let saved=null;try{saved=localStorage.getItem('aq_voice')}catch(e){}const si=saved?VOICES.findIndex(v=>v.name===saved):-1;sel.value=String(si>=0?si:-1);const best=VOICES[0];$('vhint').textContent=!VOICES.length?'Aucune voix française trouvée sur cet ordinateur.':score(best)>=80?'Voix naturelle trouvée ✓':'Pour une voix plus naturelle : ouvre la page dans Microsoft Edge (voix « Natural »), ou sur Mac installe une voix « Premium » (Réglages › Accessibilité › Contenu énoncé).'}catch(e){}}
+
+function say(t){return new Promise(res=>{if(!voiceOn||!('speechSynthesis'in window))return res();try{const u=new SpeechSynthesisUtterance(t.replace(/\//g,' slash ').replace(/\+/g,' plus '));if(frVoice){u.voice=frVoice;u.lang=frVoice.lang}else u.lang='fr-FR';u.rate=1;let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(4000,t.length*110));speechSynthesis.speak(u)}catch(e){res()}})}
+const wait=ms=>new Promise(r=>{const t0=Date.now();const iv=setInterval(()=>{if(skip){clearInterval(iv);r()}else if(!paused&&Date.now()-t0>=ms){clearInterval(iv);r()}},100)});
+async function countdown(){const t0=Date.now();let left=dur*1000,last=Date.now();return new Promise(r=>{const iv=setInterval(()=>{const now=Date.now();if(!paused)left-=now-last;last=now;const p=Math.max(0,left/(dur*1000));$('tfill').style.width=p*100+'%';{const n=Math.ceil(Math.max(0,left)/1000);if(n!==countdown.last&&n<=5&&n>0)sTick();countdown.last=n;$('tnum').textContent=n}$('tnum').style.color=left<5000?'#ff4d5e':'#ffc94d';if(left<=0||skip){clearInterval(iv);r()}},100)})}
+async function subBreak(){const dm=LIVE&&(count/10)%2===1;$('dm').hidden=!dm;$('subb2').hidden=dm;
+ if(dm){$('subh').innerHTML='Tu veux ce quiz<br><span>pour toi</span> ? 🎁';$('subp').textContent='200 questions de support TI, réseau et cybersécurité';$('dm').querySelectorAll('.dmrow').forEach(r=>{r.style.animation='none';void r.offsetWidth;r.style.animation=''})}
+ else{$('subh').innerHTML='Tu apprends<br>quelque chose ?<br><span>Abonne-toi</span> 🔔';$('subp').textContent=`Déjà ${count} questions · On décode la tech en 60 secondes`}
+ $('sub').classList.add('show');tone(523,.2,'triangle',.12);tone(784,.3,'triangle',.12,.15);
+ await say(dm?"Tu veux ce quiz ? Abonne-toi, et écris QUIZ en message privé pour le recevoir.":"Tu apprends quelque chose ? Abonne-toi à BACKBONE zéro, et partage le live à un ami technicien.");await wait(dm?6000:4000);$('sub').classList.remove('show')}
+async function loop(){
+ for(;;){
+  if(pos>=order.length){order=sh([...QB.keys()]);pos=0}
+  const [cat,q,opts,exp]=QB[order[pos++]];count++;skip=null;
+  const idx=sh([0,1,2,3]);const good=idx.indexOf(0);introCard(count);await wait(1300);
+  $('num').textContent='Question '+count;$('cat').textContent=cat;
+  $('q').textContent=q;$('qcard').classList.remove('in');void $('qcard').offsetWidth;$('qcard').classList.add('in');
+  $('opts').innerHTML='';idx.forEach((k,i)=>{const d=document.createElement('div');d.className='o in';d.style.animationDelay=(.15+i*.12)+'s';const b=document.createElement('b');b.textContent=L[i];const s=document.createElement('span');s.textContent=opts[k];d.append(b,s);$('opts').append(d)});
+  sNew();$('exp').classList.remove('show');$('tfill').style.width='100%';$('tnum').textContent=dur;
+  await say(q+' '+idx.map((k,i)=>L[i]+' : '+opts[k]).join('. '));
+  await countdown();
+  const tiles=[...$('opts').children];tiles.forEach((t,i)=>t.classList.add(i===good?'ok':'no'));
+  $('exp').textContent='✅ '+L[good]+' · '+exp;try{const r=tiles[good].getBoundingClientRect(),s=stage.getBoundingClientRect(),k=1080/s.width;netBurst((r.left+r.width/2-s.left)*k,(r.top+r.height/2-s.top)*k);sWin()}catch(e){}$('exp').classList.add('show');skip=null;
+  await say('La bonne réponse est la '+L[good]+'. '+opts[0]+'. '+exp);
+  await wait(2500);
+  if(count%10===0){skip=null;await subBreak()}
+ }
+}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+$('test').onclick=()=>{const i=+$('voice').value;if(i<0)return;frVoice=VOICES[i];voiceOn=true;try{speechSynthesis.cancel()}catch(e){}say('Bienvenue sur Area zéro Quiz. Écris ta réponse dans le chat !')};
+$('go').onclick=()=>{try{const m=$('mus');m.volume=+$('mu').value;if(m.volume>0)m.play().catch(()=>{})}catch(e){}dur=+$('dur').value;const vi=+$('voice').value;voiceOn=vi>=0;frVoice=VOICES[vi]||null;try{if(frVoice)localStorage.setItem('aq_voice',frVoice.name)}catch(e){}$('start').hidden=true;order=sh([...QB.keys()]);try{speechSynthesis.cancel()}catch(e){}loop()};
+addEventListener('keydown',e=>{if(e.code==='Space'){paused=!paused;try{paused?$('mus').pause():($('mus').volume>0&&$('mus').play())}catch(_){}try{paused?speechSynthesis.pause():speechSynthesis.resume()}catch(_){}e.preventDefault()}if(e.key==='n'||e.key==='N'){skip=true;try{speechSynthesis.cancel()}catch(_){}}if(e.key==='f'||e.key==='F'){try{document.documentElement.requestFullscreen()}catch(_){}}});
+}
+</script>
+</body>
+</html>
