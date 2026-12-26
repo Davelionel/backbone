@@ -5,7 +5,7 @@ const EN = {
 'EN LIGNE':'ONLINE','LATENCE':'LATENCY','PAQUETS':'PACKETS','BIENVENUE DANS AREA 0':'WELCOME TO AREA 0',
 'Là où':'Where','tout passe.':'it all flows.',
 'Les commandes de chaque vidéo et de vrais TP à refaire chez toi. Support TI, Windows Server, Active Directory, réseau, Linux et cyber.':'The commands from every video and real hands-on labs to redo at home. IT support, Windows Server, Active Directory, networking, Linux and cyber.',
-'Voir les TP ↓':'See the labs ↓','Les fiches':'The guides','⟲ FAIS TOURNER · TOUCHE LE NOYAU':'⟲ SPIN IT · TAP THE CORE',
+'Voir les TP ↓':'See the labs ↓','Les fiches':'The guides','✦ TOUCHE-MOI · JE ME RECONSTRUIS':'✦ TAP ME · I REBUILD MYSELF','DAVE · SUPPORT TI':'DAVE · IT SUPPORT','Portrait de Dave Lionel Djapi, technicien support TI, formé de particules':'Portrait of Dave Lionel Djapi, IT support technician, made of particles',
 'TP pratiques':'hands-on labs','commandes à copier':'commands to copy','100 % gratuit':'100% free',
 'CATÉGORIES':'CATEGORIES','Choisis ton terrain':'Pick your field',
 "Chaque domaine de l'IT a ses TP. Touche une carte pour voir les siens.":'Every IT field has its labs. Tap a card to see them.',
